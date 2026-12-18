@@ -1,4 +1,4 @@
-// Numbering is permanent. Indexes 0–17 also index the temple-only material.
+// City chapters follow the full set of temples. See the journal migration in app.js.
 const places=[
  {slug:'qujiang',name:'曲江池',kind:'水岸',district:'雁塔区',person:'杜甫',hue:'#3d706f',
   aliases:'曲江池遗址公园 水边 一片花飞减却春 王定保',image:"brand/qujiang.svg"},

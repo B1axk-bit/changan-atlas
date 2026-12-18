@@ -38,13 +38,14 @@ function lineageIndex(part=''){
   ${mapLink(t,true)}</section>`;
  openBook(`${schoolTop('data-more',cityEdition?'舆图名录':'古寺名录')}
   <div class="atlas-title"><h2 id="heading">宗派<span class="joiner">与</span>寺史</h2><button class="hear-story" data-hear="">${icon('bell')}同听一声钟 ${icon('go')}</button></div>
- <p class="map-key">八条传承，五处寺史。循印寻寺，也可以从一部论书读起。</p>
+ <p class="map-key">${cityEdition?'八条传承，五处寺史。':'九条传承，十二处寺史。'}循印寻寺，也可以从一部论书读起。</p>
+ ${cityEdition?'':sanjieLink()}
  ${comparisonLink('message','in-index')}
  ${middleIntro()}
  <div class="catalog">${traditions.map(key).join('')}</div>
  <section class="themes">
  <div class="themes-head"><h3>寺史专题</h3>${mapLink(topicSet)}</div>
- <p class="map-key">译经、信仰和仪礼常为不同宗派共有。读这五座寺，先从文献和遗物说起。</p>
+ <p class="map-key">译经、信仰和仪礼常为不同宗派共有。这些寺院的故事，从文献和遗物说起。</p>
  <div class="theme-list">${templeTopics.map(t=>`<button data-line="${t.id}">${impression(t)}<span>${temples[t.id].name}<small>${t.name}</small></span>${icon('go')}</button>`).join('')}</div>
  </section>`,'school-book line-index');
  if(part==='themes')reader.querySelector('.themes').scrollIntoView({block:'start'})
@@ -53,6 +54,7 @@ function schoolPage(slug){
  const t=schoolBySlug(slug);
  if(!t)return;
  if(t===middleWay)return middlePage();
+ if(t===sanjie)return sanjiePage();
  origin='tradition';openSchool=t;
  const citations=t.sources.map(([i,n])=>lineages[i].refs[n]).map(([label,url])=>url?`<a href="${url}" rel="noreferrer noopener" target="_blank">${label} ↗</a>`:`<span>${label}</span>`).join('');
  const places=t.members.map(i=>`<button data-line="${i}">${art(i)}<span>${temples[i].name}<small>${lineages[i].status}</small></span>${icon('go')}</button>`).join('');
@@ -105,7 +107,7 @@ async function ringOnce(b){
  else if(b.isConnected&&b.getAttribute('aria-pressed')==='true'){resetBell();toast('此设备暂时无法播放声音')}
 }
 function handleSchoolAction(a,b){
- if(reader.matches('.bell-reading,.twin-book')&&!('sound' in a||'listen' in a||'core' in a||'topcases' in a))zenChime.stop();
+ if(reader.matches('.bell-reading,.twin-book,.sj-reading')&&!('sound' in a||'listen' in a||'core' in a||'topcases' in a||'sjScene' in a||'sjGo' in a||'facsimile' in a))zenChime.stop();
  if(compareAction(a))return true;
  if(a.gatha!==undefined)readVerse(+a.gatha);
  else if(a.read)schoolPage(a.read);

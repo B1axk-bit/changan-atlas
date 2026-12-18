@@ -22,11 +22,12 @@ function showFrame(index){
  </div>
  <div class="reel">${group.map((item,n)=>`<button data-frame="${n}" class="${frame===n?'active':''}" aria-label="第${n+1}张，${item.caption}">${thumb(item)}</button>`).join('')}
  <button class="painted ${!photo?'active':''}" data-frame="${len}">${art(current)}<span>水墨</span></button></div>
- <div class="credit">${photo?credit(photo):'水墨意象 · 建筑细节以实景为准'}</div>${externalImages(current)}`;
+ <div class="credit">${photo?credit(photo):(current>=18?'寺史意象 · 依故事绘制':'水墨意象 · 建筑细节以实景为准')}</div>${externalImages(current)}`;
 }
 function externalImages(i){
  const sources=references.filter(p=>p.i===i);
  if(!sources.length)return '';
+ if(i>=18)return `<div class="refImages"><button data-ref="${references.indexOf(sources[0])}" title="联网查看原站实景">${icon('photo')} 联网看实景 · ${sources.length} 幅 ${icon('go')}</button></div>`;
  return '<div class="refImages">'+sources.map((p,n)=>`<button data-ref="${references.indexOf(p)}" title="联网查看原站实景">${icon('photo')}${p.caption}${icon('go')}</button>`).join('')+'</div>'
 }
 function credit(p){
@@ -100,14 +101,13 @@ document.addEventListener('keydown',e=>{
  else if(reader.open&&reader.classList.contains('reading'))showFrame(frame+n)
 });
 function stampBook(){
- const n=templeVisits().length;
- const roll=(scope,label)=>`<button class="open-roll" data-scroll-book="${scope}">${label}${icon('go')}</button>`;
- const templeRoll=n===temples.length?roll('temples','十八寺纪念长卷'):
-  cityEdition?'<small>集齐十八寺可另存一卷</small>':'<small>再访 '+(temples.length-n)+' 座，展开纪念长卷</small>';
- const progress=cityEdition?`<div class="book-progress"><div><span>到访印记</span>　${state.seen.length} / ${atlas.length}</div>
-  ${state.seen.length===atlas.length?roll('atlas','二十一处纪念长卷'):'<small>再访 '+(atlas.length-state.seen.length)+' 处，展开全图长卷</small>'}</div>
-  <div class="book-progress"><small>其中，古寺已访 ${n} / ${temples.length} 座</small>${templeRoll}</div>`:
-  `<div class="book-progress"><div><span>到访印记</span>　${n} / ${temples.length}</div>${templeRoll}</div>`;
+ const n=scrollVisits(editionScroll).length,total=visibleOrder.length;
+ const roll=scope=>`<button class="open-roll" data-scroll-book="${scope}">${scrollBooks[scope].name}纪念长卷${icon('go')}</button>`;
+ const original=scrollVisits('temples').length;
+ const progress=`<div class="book-progress"><div><span>到访印记</span>　${n} / ${total}</div>
+  ${n===total?roll(editionScroll):'<small>再访 '+(total-n)+(cityEdition?' 处':' 座')+'，展开纪念长卷</small>'}</div>
+  ${cityEdition||scrollReady('temples')?`<div class="book-progress"><small>初卷　${original} / 18 座</small>
+    ${scrollReady('temples')?roll('temples'):'<small>集齐十八寺可另存一卷</small>'}</div>`:''}`;
  return `${progress}
   <div class="stampShelf">${visibleOrder.map(i=>`<button data-open="${i}" class="${seen(i)?'inked':''}" aria-label="${atlas[i].name}${seen(i)?' · 已集印':' · 待到访'}">${stamp(i)}<small>${atlas[i].name}</small>${state.days[i]?`<time>${state.days[i]}</time>`:''}</button>`).join('')}</div>
  <p class="intro">点一枚印记，到${cityEdition?'这一处':'寺院页'}打卡。印记和手记只保存在当前浏览器里。</p>${portableNotes()}`
@@ -121,7 +121,7 @@ function trailIndex(){
  openBook(`${closeBtn}<div class="albumHead"><h2 id="heading">主题寻访</h2></div>
  <div class="trailList">${routes.map((r,n)=>`<button data-trail="${n}">
  <span class="cover">${trailImage(r.cover)}</span>
- <span><small>卷${'一二三四五六七八九十'[n]} · ${r.theme}</small><strong>${r.title}</strong>
+ <span><small>卷${volumeNumber(n)} · ${r.theme}</small><strong>${r.title}</strong>
  <span class="descr">${r.subtitle}</span>
  <span class="stops">${r.stops.map(([i])=>atlas[i].name).join(' → ')}</span></span>${icon('go')}</button>`).join('')}</div>`,'trailBook')
 }
@@ -129,7 +129,7 @@ function openTrail(n){
  trail=n;
  const r=routes[n];
  openBook(`${closeBtn}<button class="backText" data-trails>${icon('back')}全部主题</button>
- <div class="trailHead"><small>卷${'一二三四五六七八九十'[n]} · ${r.theme}</small><h2 id="heading">${r.title}</h2>
+ <div class="trailHead"><small>卷${volumeNumber(n)} · ${r.theme}</small><h2 id="heading">${r.title}</h2>
  <p>${r.intro}</p></div>
  <div class="stations">${r.stops.map(([i,title,desc,label],j)=>`<button data-stop="${j}">
  <span class="stationPic">${trailImage(i)}<b>0${j+1}</b></span><span>

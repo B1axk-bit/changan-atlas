@@ -35,7 +35,7 @@ def make_lettering():
 
 def make_title_subset():
     # Include names, chapter and route headings, meditation titles and static copy.
-    text = ' 长安寺念 · 中观与唯识 宗派与寺史 古寺名录 古寺影集 主题寻访 同行手记 同听一声钟 择一寺静坐 慢慢收心 十八寺，十八念圆满'
+    text = ' 长安寺念 · 中观与唯识 宗派与寺史 古寺名录 古寺影集 主题寻访 同行手记 同听一声钟 择一寺静坐 慢慢收心 十八寺，十八念圆满 二十七寺 三阶教 信行 认恶 普敬 无尽藏 敦煌'
     for source in SITE.glob('*.js'):
         text += ''.join(re.findall(r"""\b(?:name|title)\s*:\s*['"]([^'"]+)['"]""", source.read_text()))
     font = TTFont(FONTS / 'SongMedium.otf')

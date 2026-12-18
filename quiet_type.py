@@ -31,7 +31,8 @@ title.append('</g></svg>')
 text = ''.join((site / fn).read_text() for fn in [
     'place-reader.js', 'places.js', 'index.html', 'handscroll.js', 'app.js', 'trails.js'
 ])
-missing = {c for c in text if '一' <= c <= '鿿' and ord(c) not in font.getBestCmap()}
+full_text = ''.join(p.read_text() for p in site.glob('*.js')) + text
+missing = {c for c in full_text if '一' <= c <= '鿿' and ord(c) not in font.getBestCmap()}
 sub = subset.Subsetter()
 sub.populate(text=text)
 sub.subset(font)

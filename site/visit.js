@@ -5,28 +5,33 @@ function localDay(){
  const d=new Date();
  return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.')
 }
-// Keep one chronological register. The monastery scroll is a view of this
-// history and still belongs to readers who finished the earlier 18-stop book.
-function templeVisits(book=state){
- return book.seen.filter(i=>i<temples.length)
+// One chronological register, three independent sets. IDs in restored
+// backups are resolved by name, since the three city stops used to be 18–20.
+const scrollBooks={
+ temples:{ids:temples.slice(0,18).map((_,i)=>i),name:'十八寺',line:'十八寺，十八念',date:'completedOn',backup:'finished'},
+ atlas:{ids:atlas.map((_,i)=>i).filter(i=>i<18||i>=temples.length),name:'二十一处',line:'二十一处，一卷长安',date:'atlasCompletedOn',backup:'atlasFinished'},
+ journey:{ids:temples.map((_,i)=>i),name:'二十七寺',line:'二十七寺，钟声相续',date:'journeyCompletedOn',backup:'journeyFinished'}
+};
+const editionScroll=cityEdition?'atlas':'journey';
+function scrollVisits(scope,book=state){
+ return book.seen.filter(i=>scrollBooks[scope].ids.includes(i))
+}
+function scrollReady(scope,book=state){
+ return scrollVisits(scope,book).length===scrollBooks[scope].ids.length
 }
 function toggleVisit(i){
  let roll;
  if(seen(i)){
   state.seen=state.seen.filter(v=>v!==i);
   delete state.days[i];
-  if(i<temples.length)delete state.completedOn;
-  delete state.atlasCompletedOn
+  for(const {ids,date} of Object.values(scrollBooks))if(ids.includes(i))delete state[date]
  }else{
   state.seen.push(i);
   state.days[i]=localDay();
-  if(i<temples.length&&templeVisits().length===temples.length){
-   state.completedOn=state.days[i];
-   roll='temples'
-  }
-  if(state.seen.length===atlas.length){
-   state.atlasCompletedOn=state.days[i];
-   if(cityEdition)roll='atlas'
+  for(const [scope,{ids,date}] of Object.entries(scrollBooks)){
+   if(!ids.includes(i)||!scrollReady(scope))continue;
+   state[date]=state.days[i];
+   if(scope===editionScroll||scope==='temples')roll=scope
   }
  }
  const saved=save();
@@ -49,11 +54,11 @@ function checkIn(i,b){
  const {saved,roll}=toggleVisit(i);
  b.innerHTML=markText(i);
  b.classList.add('marked');
- box.innerHTML=`${stamp(i)}<span>收下「${seals[i]}」<small>${state.days[i]}　·　第 ${cityEdition?state.seen.length:templeVisits().length} 枚印记</small></span>
-  ${roll?`<button data-scroll-book="${roll}">展开长卷</button>`:'<button data-cancel-visit aria-label="收起印记">'+icon('x')+'</button>'}`;
+ box.innerHTML=`${stamp(i)}<span>收下「${seals[i]}」<small>${state.days[i]}　·　第 ${scrollVisits(editionScroll).length} 枚印记</small></span>
+  ${roll?`<button data-scroll-book="${roll}">${roll==='temples'?'十八寺长卷':'展开长卷'}</button>`:'<button data-cancel-visit aria-label="收起印记">'+icon('x')+'</button>'}`;
  box.hidden=false;
  if(!saved)box.querySelector('small').textContent='本次打卡未能写入浏览器';
- if(roll)showScroll(roll)
+ if(roll&&(cityEdition||roll===editionScroll))showScroll(roll)
 }
 function undoVisit(i){
  if(!seen(i))return;
@@ -89,24 +94,30 @@ function drawScroll(){
   c.fillStyle=line;c.fillRect(130,y,940,2)
  }
  c.strokeStyle='#82633160';c.lineWidth=2;c.strokeRect(35,35,1130,1880);
- const full=scrollScope==='atlas';
- const itinerary=full?state.seen:templeVisits();
+ const volume=scrollBooks[scrollScope];
+ const itinerary=scrollVisits(scrollScope);
+ const city=scrollScope==='atlas';
+ const region=scrollScope==='journey'?'关中':'西安';
+ const compact=scrollScope!=='temples';
  c.drawImage($('header .bell'),491,92,62,62);
  c.drawImage($('header .lettering'),577,91,134,64);
  c.font='italic 28px Georgia, "Times New Roman", serif';
  c.fillStyle=brown;
  c.fillText('A Distant Bell',600,197);
- write(full?'二 十 一 处 圆 满':'十 八 寺 圆 满',600,293,86,ink,full?'Zhuque':'Headings');
+ write([...volume.name+'圆满'].join(' '),600,293,86,ink,compact?'Zhuque':'Headings');
  const name=creditName.value.trim();
- const finished=full?state.atlasCompletedOn:state.completedOn;
- const date=finished?dayWords(finished):full?'西安二十一处':'西安十八寺';
+ const finished=state[volume.date];
+ const date=validDate(finished)?dayWords(finished):region+volume.name;
  write((name?name+'　·　':'')+date,600,393,37,brown,'Zhuque',940);
  rule(446);
+ const columns=scrollScope==='journey'?4:3;
  itinerary.forEach((i,n)=>{
-  const cx=260+340*(n%3),cy=548+(full?162:190)*Math.floor(n/3);
-  const solid=[0,2,5,7,11,14,16,18,20].includes(i);
+  const row=Math.floor(n/columns),inRow=Math.min(columns,itinerary.length-row*columns);
+  const cx=600+(n%columns-(inRow-1)/2)*(columns===4?268:340);
+  const cy=548+(compact?162:190)*row;
+  const solid=[0,2,5,7,11,14,16,18,20,23,25,27,29].includes(i);
   c.save();c.translate(cx,cy);
-  if(full)c.scale(.84,.84);
+  if(compact)c.scale(.84,.84);
   c.rotate([-.055,.028,-.019,.046,-.038][n%5]);
   c.strokeStyle=pigment;c.fillStyle=pigment;c.lineWidth=5.2;
   c.beginPath();
@@ -115,23 +126,22 @@ function drawScroll(){
   if(solid){c.fill();c.strokeStyle='#f8ead0';c.lineWidth=2;c.strokeRect(-57,-57,114,114)}
   [...seals[i]].forEach((v,j)=>write(v,(j%2?1:-1)*27,j<2?-27:27,52,solid?'#fff7e4':pigment,'Brush'));
   c.restore();
-  write(atlas[i].name,cx,cy+(full?84:101),full?32:38,ink,'Zhuque',305)
+  write(atlas[i].name,cx,cy+(compact?84:101),compact?32:38,ink,'Zhuque',columns===4?244:305)
  });
  rule(1659);
- write(full?'一程山水，一卷长安':'一寺一念，步步长安',600,1768,44,ink);
- write(full?'西 安 二 十 一 处 寻 访 留 念':'西 安 十 八 寺 寻 访 留 念',600,1841,26,brown)
+ write(city?'一程山水，一卷长安':'一寺一念，步步长安',600,1768,44,ink);
+ write([...region+volume.name+'寻访留念'].join(' '),600,1841,26,brown)
 }
-async function showScroll(scope='temples'){
- const full=scope==='atlas';
- const itinerary=full?state.seen:templeVisits();
- if((full&&!cityEdition)||itinerary.length!==(full?atlas:temples).length||ceremony.open)return;
+async function showScroll(scope=editionScroll){
+ if((scope!==editionScroll&&scope!=='temples')||!scrollReady(scope)||ceremony.open)return;
+ const volume=scrollBooks[scope],itinerary=scrollVisits(scope);
  scrollScope=scope;
  restoreMusic=music.getAttribute('aria-pressed')==='true';
  if(restoreMusic)music.click();
- const title=full?'二十一处纪念长卷':'十八寺纪念长卷';
+ const title=volume.name+'纪念长卷';
  ceremony.setAttribute('aria-label',title);
- ceremony.querySelector('h2').textContent=full?'二十一处，一卷长安':'十八寺，十八念';
- paper.setAttribute('aria-label',full?'按到访顺序排列的二十一枚印章':'按到访顺序排列的十八枚寺院印章');
+ ceremony.querySelector('h2').textContent=volume.line;
+ paper.setAttribute('aria-label','按到访顺序排列的'+volume.name+'印章');
  $('#originalPaper img').alt=title;
  $('#firstStop').textContent=atlas[itinerary[0]].name;
  $('#lastStop').textContent=atlas[itinerary.at(-1)].name;
@@ -216,15 +226,15 @@ function validDate(value){
 }
 function mergeBook(file){
  const legacy=file?.collection==='长安寺念'&&file.version===1;
- if(!legacy&&!(file?.collection==='changan-atlas'&&file.version===2))throw Error();
- const entriesByName=legacy?temples:atlas;
- if(!Array.isArray(file.visits)||file.visits.length>entriesByName.length||
-    !Array.isArray(file.journal)||file.journal.length>entriesByName.length)throw Error();
+ if(!legacy&&!(file?.collection==='changan-atlas'&&[2,3].includes(file.version)))throw Error();
+ const allowed=legacy?scrollBooks.temples.ids:file.version===2?scrollBooks.atlas.ids:atlasOrder;
+ if(!Array.isArray(file.visits)||file.visits.length>allowed.length||
+    !Array.isArray(file.journal)||file.journal.length>allowed.length)throw Error();
  const copy=JSON.parse(JSON.stringify(state));
  let count=0,entries=0;
  const getId=n=>{
-  const id=entriesByName.findIndex(t=>t.name===n);
-  if(id<0)throw Error();
+  const id=atlas.findIndex(t=>t.name===n);
+  if(!allowed.includes(id))throw Error();
   return id
  };
  const imported=new Set();
@@ -245,22 +255,19 @@ function mergeBook(file){
   copy.notes[i]=prev&&!note.startsWith(prev)?prev+'\n\n〔接续手记〕\n'+note:note;
   entries++
  }
- if(templeVisits(copy).length===temples.length&&!copy.completedOn){
-  const allTemples=temples.every((_,i)=>imported.has(i));
-  copy.completedOn=allTemples&&validDate(file.finished)?file.finished:localDay()
- }
- if(copy.seen.length===atlas.length&&!copy.atlasCompletedOn){
-  copy.atlasCompletedOn=imported.size===atlas.length&&validDate(file.atlasFinished)?file.atlasFinished:localDay()
+ for(const [scope,{date,backup,ids}] of Object.entries(scrollBooks)){
+  if(!scrollReady(scope,copy)||validDate(copy[date]))continue;
+  copy[date]=ids.every(i=>imported.has(i))&&validDate(file[backup])?file[backup]:localDay()
  }
  return {copy,count,entries}
 }
 reader.addEventListener('click',e=>{
  const a=e.target.closest('[data-backup]');
  if(a){
-  const archive={collection:'changan-atlas',version:2,
+  const archive={collection:'changan-atlas',version:3,
    visits:state.seen.map(i=>({name:atlas[i].name,day:state.days[i]||null})),
    journal:atlasOrder.filter(i=>state.notes[i]).map(i=>({name:atlas[i].name,note:state.notes[i]})),
-   finished:state.completedOn||null,atlasFinished:state.atlasCompletedOn||null};
+   finished:state.completedOn||null,atlasFinished:state.atlasCompletedOn||null,journeyFinished:state.journeyCompletedOn||null};
   const url=URL.createObjectURL(new Blob([JSON.stringify(archive,null,2)],{type:'application/json'}));
   a.href=url;setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
@@ -283,8 +290,8 @@ reader.addEventListener('change',async e=>{
    state=copy;
    if(!save()){state=previous;info.textContent='未能保存。原有内容未变。';return}
    pins();listing('notes');
-   if(cityEdition&&previous.seen.length<atlas.length&&state.seen.length===atlas.length)showScroll('atlas');
-   else if(templeVisits(previous).length<temples.length&&templeVisits().length===temples.length)showScroll('temples');
+   if(!scrollReady(editionScroll,previous)&&scrollReady(editionScroll))showScroll(editionScroll);
+   else if(cityEdition&&!scrollReady('temples',previous)&&scrollReady('temples'))showScroll('temples');
    else toast('已接续印册与手记')
   };
   info.appendChild(join)
