@@ -102,12 +102,15 @@ document.addEventListener('keydown',e=>{
 function stampBook(){
  const n=templeVisits().length;
  const roll=(scope,label)=>`<button class="open-roll" data-scroll-book="${scope}">${label}${icon('go')}</button>`;
- return `<div class="book-progress"><div><span>到访印记</span>　${state.seen.length} / ${atlas.length}</div>
+ const templeRoll=n===temples.length?roll('temples','十八寺纪念长卷'):
+  cityEdition?'<small>集齐十八寺可另存一卷</small>':'<small>再访 '+(temples.length-n)+' 座，展开纪念长卷</small>';
+ const progress=cityEdition?`<div class="book-progress"><div><span>到访印记</span>　${state.seen.length} / ${atlas.length}</div>
   ${state.seen.length===atlas.length?roll('atlas','二十一处纪念长卷'):'<small>再访 '+(atlas.length-state.seen.length)+' 处，展开全图长卷</small>'}</div>
-  <div class="book-progress"><small>其中，古寺已访 ${n} / ${temples.length} 座</small>
-  ${n===temples.length?roll('temples','十八寺纪念长卷'):'<small>集齐十八寺可另存一卷</small>'}</div>
-  <div class="stampShelf">${atlasOrder.map(i=>`<button data-open="${i}" class="${seen(i)?'inked':''}" aria-label="${atlas[i].name}${seen(i)?' · 已集印':' · 待到访'}">${stamp(i)}<small>${atlas[i].name}</small>${state.days[i]?`<time>${state.days[i]}</time>`:''}</button>`).join('')}</div>
- <p class="intro">点一枚印记，去这一处打卡。印记和手记只保存在当前浏览器里。</p>${portableNotes()}`
+  <div class="book-progress"><small>其中，古寺已访 ${n} / ${temples.length} 座</small>${templeRoll}</div>`:
+  `<div class="book-progress"><div><span>到访印记</span>　${n} / ${temples.length}</div>${templeRoll}</div>`;
+ return `${progress}
+  <div class="stampShelf">${visibleOrder.map(i=>`<button data-open="${i}" class="${seen(i)?'inked':''}" aria-label="${atlas[i].name}${seen(i)?' · 已集印':' · 待到访'}">${stamp(i)}<small>${atlas[i].name}</small>${state.days[i]?`<time>${state.days[i]}</time>`:''}</button>`).join('')}</div>
+ <p class="intro">点一枚印记，到${cityEdition?'这一处':'寺院页'}打卡。印记和手记只保存在当前浏览器里。</p>${portableNotes()}`
 }
 function poem(i){
  const [title,by,verse,note]=verses[i];

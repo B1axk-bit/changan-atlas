@@ -76,8 +76,18 @@ const meditationOrigin=[
 ];
 function readingLink(){
  const place=places.findIndex(p=>location.hash==='#'+p.slug||location.hash==='#place/'+p.slug);
- if(place!==-1)return placeDetail(temples.length+place);
- if(location.hash==='#si'){origin='routes';return openTrail(0)}
+ if(place!==-1){
+  // Keep an old chapter in the city edition when it closes or reloads.
+  const url=new URL(location.href);
+  if(url.searchParams.get('edition')!=='city'){
+   url.searchParams.set('edition','city');
+   if(!cityEdition)return location.replace(url);
+   try{history.replaceState(null,'',url)}catch{}
+  }
+  return placeDetail(temples.length+place)
+ }
+ if(location.hash==='#si'){origin='routes';return openTrail(cityEdition?0:1)}
+ if(!cityEdition&&location.hash==='#wenzhong'){origin='routes';return openTrail(0)}
  if(location.hash==='#schools')return lineageIndex();
  const page=location.hash.match(/^#schools\/([a-z]+)(?:\/([a-z]+))?$/);
  if(page){
