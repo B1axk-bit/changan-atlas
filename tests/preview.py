@@ -1,4 +1,5 @@
 """Check the atlas and the reading sample in a disposable browser profile."""
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,7 +26,7 @@ def close_reader(page):
 def check_reader(page, url):
     for width, height in [(1440, 900), (390, 844), (320, 568), (812, 375), (768, 1024)]:
         page.set_viewport_size(dict(width=width, height=height))
-        page.goto(url)
+        page.goto(url+'?edition=city')
         page.evaluate('document.fonts.ready')
         assert page.locator('.pin').count() == 21
         assert page.locator('.temple-target').count() == 18
@@ -88,6 +89,48 @@ def check_reader(page, url):
 
 
 
+def check_wenzhong(page, url):
+    page.goto(url)
+    assert '闻钟' in page.title()
+    assert page.locator('header .lettering').get_attribute('alt') == '闻钟'
+    assert page.locator('header [lang="en"]').inner_text() == 'A Distant Bell'
+    assert page.locator('.pin').count() == 18
+    assert page.locator('.place-target').count() == 0
+    assert '已访两座' in page.locator('#poetic-count').inner_text()
+    bell = page.locator('#strikeBell')
+    assert bell.get_attribute('aria-pressed') == 'false'
+    bell.click()
+    assert bell.get_attribute('aria-pressed') == 'true'
+    page.keyboard.press('Escape')
+    assert bell.get_attribute('aria-pressed') == 'false'
+    page.locator('#query').click()
+    assert page.locator('.results [data-item]').count() == 18
+    page.keyboard.press('Escape')
+    page.locator('[data-goto="list"]').click()
+    assert page.locator('.items [data-open]').count() == 18
+    close_reader(page)
+    page.locator('[data-goto="routes"]').click()
+    assert '闻钟' in page.locator('[data-trail="0"]').inner_text()
+    close_reader(page)
+    page.goto(url+'#wenzhong')
+    page.locator('.routeBook[open]').wait_for()
+    for i, name in enumerate(['香积寺','荐福寺','卧龙寺']):
+        page.locator(f'[data-stop="{i}"]').click()
+        assert name == page.locator('#heading').inner_text()
+    close_reader(page)
+    page.locator('[data-goto="notes"]').click()
+    assert page.locator('.stampShelf button').count() == 18
+    # Confirm that a journal entry written in the older edition still exports.
+    page.locator('.portable summary').click()
+    with page.expect_download() as backup:
+        page.locator('[data-backup]').click()
+    assert backup.value.suggested_filename == '闻钟·印册与手记.json'
+    assert json.loads(backup.value.path().read_text())['journal'] == [
+        {'name':'曲江池', 'note':'今天的水纹'}]
+    close_reader(page)
+    print('Wenzhong, chime, three stops and cross-edition backup passed')
+
+
 def check_visits(page, url):
     page.goto(url)
     page.wait_for_selector('.temple-target')
@@ -108,12 +151,14 @@ def check_visits(page, url):
     page.locator('#traveler').fill('清游')
     with page.expect_download() as download:
         page.locator('#keepPaper').click()
+    assert download.value.suggested_filename=='闻钟·十八寺纪念长卷.png'
     image = download.value.path().read_bytes()
     assert image.startswith(b'\x89PNG') and len(image) > 100000
     page.goto(url)
     assert page.locator('.pin.visited').count() == 2
     page.goto(url+'?book=visitor')
     assert page.locator('.pin.visited').count() == 18
+    page.goto(url+'?book=visitor&edition=city')
     for n in [18,19,20]:
         page.locator(f'.pin[data-i="{n}"] .plaque').click()
         page.locator('[data-place-visit]').click()
@@ -121,12 +166,18 @@ def check_visits(page, url):
             close_reader(page)
     page.locator('#celebrate[open].unrolled').wait_for()
     assert page.locator('#lastStop').inner_text()=='未央宫'
-    assert page.locator('#keepPaper').get_attribute('download')=='二十一处纪念长卷.png'
+    assert page.locator('#keepPaper').get_attribute('download')=='闻钟·二十一处纪念长卷.png'
     page.locator('button.close[data-fold]').click()
     close_reader(page)
     page.locator('[data-goto="notes"]').click()
     assert page.locator('[data-scroll-book]').count()==2
     assert page.locator('.stampShelf .inked').count()==21
+    close_reader(page)
+    page.goto(url+'?book=visitor')
+    assert '十八寺 · 圆满' == page.locator('#poetic-count').inner_text()
+    page.locator('[data-goto="notes"]').click()
+    assert page.locator('[data-scroll-book]').count()==1
+    assert page.locator('.stampShelf .inked').count()==18
     close_reader(page)
     page.goto(url+'#schools/compare')
     page.locator('#reader[open]').wait_for()
@@ -146,8 +197,9 @@ if __name__ == '__main__':
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
         check_reader(page,base)
+        check_wenzhong(page,base)
         check_visits(page, base+'index.html')
-        archive = root / '西安人文舆图.html'
+        archive = root / '闻钟.html'
         if archive.exists():
             def document(route):
                 if urlsplit(route.request.url).path != '/standalone':
@@ -157,11 +209,9 @@ if __name__ == '__main__':
                 route.fulfill(path=archive, content_type='text/html; charset=utf-8')
             page.route('**/*', document)
             page.context.set_offline(True)
-            page.goto(base+'standalone')
-            assert page.locator('.pin').count()==21
-            page.locator('.pin[data-i="20"] .plaque').click()
-            assert page.locator('.place-front img').evaluate('el=>el.naturalWidth>0')
-            close_reader(page)
+            page.goto(base+'standalone', timeout=120000)
+            assert page.locator('.pin').count()==18
+            assert page.locator('header .lettering').evaluate('el=>el.naturalWidth>0')
             page.locator('.pin[data-i="7"] .plaque').click()
             assert page.locator('#heading').inner_text()=='香积寺'
             print('Single-file map works offline')

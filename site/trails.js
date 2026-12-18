@@ -1,3 +1,6 @@
+// Old chapter bookmarks still open the complete city edition.
+const cityEdition=new URLSearchParams(location.search).get('edition')==='city'
+ || /^#(?:place\/)?(?:qujiang|weiyang|beilin)$/.test(location.hash);
 const routes=[
  {
   title:'樊川访塔', theme:'咱们走过的两站', cover:7,subtitle:'从善导塔到玄奘塔，看看弟子如何纪念老师。',
@@ -86,7 +89,7 @@ routes.push(
 );
 
 // A reading sequence through both the old city and the surrounding landscape.
-routes.push({
+if(cityEdition)routes.push({
  title:'长安的四个字',theme:'从汉宫到曲江',cover:18,
  subtitle:'留意一句家常话里的「家」，一直读到一片花里的「减」。',
  intro:'同一个字，放回它发生的地方，会多出一点分量。这四站从城西北往东南读。每到一处，捎走一个字。',
@@ -95,5 +98,16 @@ routes.push({
   [19,'石','战乱中，石经差一点就留在城外。想救下这部书的人，跟守将谈起了石头的另一种用处。','故事'],
   [4,'名','白居易在慈恩塔下，看见十七个名字。他先想到的，是自己在这些人里年纪最小。','故事'],
   [18,'减','一片落花轻得很。走到曲江池边，听杜甫用一个「减」字称一称它。','故事']
+ ]
+});
+
+else routes.unshift({
+ title:'闻钟',theme:'长安三寺',cover:7,
+ subtitle:'一声钟，先在唐诗里，后在城南的塔下，最后在你身边。',
+ intro:'王维去寻香积寺，走了数里，连山门的影子也没写。他写的是一句问话。我们沿着这句问话，从山中走回长安城里。',
+ stops:[
+  [7,'钟在何处','“古木无人径，深山何处钟。”读到这里，先别往下读。若没有这一声钟，眼前的山，会有这么深吗？','故事'],
+  [2,'钟从何来','关中八景里有“雁塔晨钟”。先认一认是哪一座雁塔，再看看金代铁钟上的年号。一口钟，也有自己的迁徙。','看点'],
+  [1,'钟声过后','柏树林街的车声，过了寺门就听不见了吗？读完铁钟上留下的往事，点开「静坐」，听听此刻离你最远的声音。','历史']
  ]
 });

@@ -27,20 +27,23 @@ function inkCaption(i){
  return `<span class="inscribed-verse"><span>${line[0]}</span><span>${line[1]}</span></span>`
 }
 function paintSignature(i){
- const n=state.seen.length;
+ const n=visibleVisits();
  const haveStart=seen(7)&&seen(8)&&!guestBook;
- const first=haveStart?['香积寺听钟','兴教寺看塔']:['一片花飞','一城旧事'];
+ const first=haveStart?['香积寺听钟','兴教寺看塔']:cityEdition?['一片花飞','一城旧事']:['古木无人径','深山何处钟'];
  const text=albumLines[i]||first;
- const seal=typeof i==='number'?seals[i]:haveStart?'樊川初记':'长安清游';
+ const seal=typeof i==='number'?seals[i]:haveStart?'樊川初记':cityEdition?'长安清游':'过香积寺';
  const el=$('#marginalia');
  if(el.dataset.seal!==seal){
   el.dataset.seal=seal;
   el.innerHTML=`<div><span>${text[0]}</span><span>${text[1]}</span><b>${[...seal].map(c=>`<i>${c}</i>`).join('')}</b></div>`
  }
  const count=['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一'];
- $('#poetic-count').textContent=n===0?'二十一处 · 尚未落印':n===atlas.length?'二十一处 · 圆满':'二十一处 · 已访'+count[n]+'处';
+ const label=cityEdition?'二十一处':'十八寺';
+ const progress=n===0?'尚未落印':n===entries.length?'圆满':'已访'+count[n]+(cityEdition?'处':'座');
+ $('#poetic-count').textContent=label+' · '+progress;
 }
 function bindPainting(){
+ bindTitleBell();
  const ink=$('#pins');
  let left;
  const show=evt=>{
@@ -64,4 +67,35 @@ function bindPainting(){
  <circle cx="24" cy="47" r="2.5" fill="currentColor"/>
  <path d="M24 53q-4 2-1 4l-5 13 5-2 3-9q2-4-2-6Z" fill="#a73d28"/>
  <path d="M25 56l5 18-3-3-3-13" fill="#bd6040"/></g></svg>`;
+}
+
+// One strike per gesture. Starting a reading releases the title's voice so
+// the bell exercises can use the same synthesizer independently.
+function bindTitleBell(){
+ const button=$('#strikeBell');
+ let timer,request=0;
+ function silence(stop=true){
+  if(button.getAttribute('aria-pressed')!=='true')return;
+  ++request;
+  clearTimeout(timer);
+  if(stop)zenChime.stop();
+  button.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-label',button.title='听一声钟')
+ }
+ button.onclick=async()=>{
+  if(button.getAttribute('aria-pressed')==='true')return silence();
+  const n=++request;
+  button.setAttribute('aria-pressed','true');
+  button.setAttribute('aria-label',button.title='止声');
+  const playing=await zenChime.play();
+  if(n!==request)return;
+  if(playing)timer=setTimeout(()=>silence(false),7000);
+  else{silence();toast('此设备暂时无法播放声音')}
+ };
+ document.addEventListener('click',e=>{
+  if(!button.contains(e.target)&&e.target.closest('button'))silence()
+ },true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')silence()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+ window.addEventListener('pagehide',()=>silence())
 }

@@ -26,7 +26,7 @@ function toggleVisit(i){
   }
   if(state.seen.length===atlas.length){
    state.atlasCompletedOn=state.days[i];
-   roll='atlas'
+   if(cityEdition)roll='atlas'
   }
  }
  const saved=save();
@@ -49,7 +49,7 @@ function checkIn(i,b){
  const {saved,roll}=toggleVisit(i);
  b.innerHTML=markText(i);
  b.classList.add('marked');
- box.innerHTML=`${stamp(i)}<span>收下「${seals[i]}」<small>${state.days[i]}　·　第 ${state.seen.length} 枚印记</small></span>
+ box.innerHTML=`${stamp(i)}<span>收下「${seals[i]}」<small>${state.days[i]}　·　第 ${cityEdition?state.seen.length:templeVisits().length} 枚印记</small></span>
   ${roll?`<button data-scroll-book="${roll}">展开长卷</button>`:'<button data-cancel-visit aria-label="收起印记">'+icon('x')+'</button>'}`;
  box.hidden=false;
  if(!saved)box.querySelector('small').textContent='本次打卡未能写入浏览器';
@@ -91,8 +91,11 @@ function drawScroll(){
  c.strokeStyle='#82633160';c.lineWidth=2;c.strokeRect(35,35,1130,1880);
  const full=scrollScope==='atlas';
  const itinerary=full?state.seen:templeVisits();
- c.drawImage($('header .bell'),492,106,62,62);
- c.drawImage($('header .lettering'),578,105,132,64);
+ c.drawImage($('header .bell'),491,92,62,62);
+ c.drawImage($('header .lettering'),577,91,134,64);
+ c.font='italic 28px Georgia, "Times New Roman", serif';
+ c.fillStyle=brown;
+ c.fillText('A Distant Bell',600,197);
  write(full?'二 十 一 处 圆 满':'十 八 寺 圆 满',600,293,86,ink,full?'Zhuque':'Headings');
  const name=creditName.value.trim();
  const finished=full?state.atlasCompletedOn:state.completedOn;
@@ -121,7 +124,7 @@ function drawScroll(){
 async function showScroll(scope='temples'){
  const full=scope==='atlas';
  const itinerary=full?state.seen:templeVisits();
- if(itinerary.length!==(full?atlas:temples).length||ceremony.open)return;
+ if((full&&!cityEdition)||itinerary.length!==(full?atlas:temples).length||ceremony.open)return;
  scrollScope=scope;
  restoreMusic=music.getAttribute('aria-pressed')==='true';
  if(restoreMusic)music.click();
@@ -133,7 +136,7 @@ async function showScroll(scope='temples'){
  $('#firstStop').textContent=atlas[itinerary[0]].name;
  $('#lastStop').textContent=atlas[itinerary.at(-1)].name;
  const saveBtn=$('#keepPaper');
- saveBtn.download=title+'.png';
+ saveBtn.download='闻钟·'+title+'.png';
  saveBtn.removeAttribute('href');creditName.disabled=true;
  $('#paperStatus').textContent='';
  ceremony.classList.remove('unrolled');
@@ -199,8 +202,8 @@ readingLink();
 function portableNotes(){
  return `<details class="portable">
   <summary>备份与接续印册</summary>
-  <p>备份文件含到访顺序、日期和私人手记，请妥善保存。换浏览器或设备时，在这里选取文件，就能接着记录。</p>
-  <div><a download="长安·印册与手记.json" href="#" data-backup>下载备份</a>
+  <p>备份文件含全部到访顺序、日期和私人手记，请妥善保存。换浏览器或设备时，在这里选取文件，就能接着记录。</p>
+  <div><a download="闻钟·印册与手记.json" href="#" data-backup>下载备份</a>
    <button data-restore>选取备份</button><input id="backupFile" type="file" accept=".json,application/json" hidden>
   </div>
   <div class="restore-preview" aria-live="polite"></div>
@@ -280,7 +283,7 @@ reader.addEventListener('change',async e=>{
    state=copy;
    if(!save()){state=previous;info.textContent='未能保存。原有内容未变。';return}
    pins();listing('notes');
-   if(previous.seen.length<atlas.length&&state.seen.length===atlas.length)showScroll('atlas');
+   if(cityEdition&&previous.seen.length<atlas.length&&state.seen.length===atlas.length)showScroll('atlas');
    else if(templeVisits(previous).length<temples.length&&templeVisits().length===temples.length)showScroll('temples');
    else toast('已接续印册与手记')
   };
