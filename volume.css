@@ -1,0 +1,56 @@
+/* The nine ink drawings have a horizontal, rather than square, paper size. */
+img.art.vignette{background:none;aspect-ratio:120/85;object-fit:contain;height:auto;pointer-events:none}
+.pin .art.vignette{pointer-events:auto;mask-image:none}
+.reel .painted .vignette{position:static;align-self:start;margin-top:3%;height:81%;object-fit:contain}
+body:not(.city-edition) #pins .pin{
+ --w:calc(var(--size)*min(.061vw,.099vh));
+ font-size:clamp(13px,min(1.3vw,2.15vh),28px)
+}
+body:not(.city-edition) #pins .pin .temple-target{pointer-events:none}
+body:not(.city-edition) #pins .pin{pointer-events:none}
+body:not(.city-edition) #pins .pin:not([inert]) :is(.plaque,.art,.seal-key){pointer-events:auto}
+body:not(.city-edition) #pins .pin .art{bottom:1.54em}
+body:not(.city-edition) #pins .pin:has(.vignette) .seal-key{
+ bottom:calc(1.6em + var(--w)*.72);left:calc(50% + var(--w)*.38)
+}
+body:not(.city-edition) .geo.wei{left:67%;top:9.7%}
+body:not(.city-edition) .geo.zhong{left:51%;top:32%}
+body:not(.city-edition) .geo.fan{left:62%;top:66%}
+body:not(.city-edition) .geo.nan{left:54%;top:86.6%}
+body:not(.city-edition) #marginalia{right:3.8%;top:26%}
+body:not(.city-edition) #marginalia div{font-size:clamp(16px,min(1.8vw,3vh),32px)}
+body:not(.city-edition) .stampShelf{grid-template-columns:repeat(9,minmax(0,1fr))}
+@media(max-width:920px){
+ body:not(.city-edition) .stampShelf{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-aspect-ratio:11/10){
+ body:not(.city-edition) #pins .pin{
+  --w:calc(var(--size)*min(.124vw,.059vh));
+  font-size:clamp(11px,min(3.25vw,1.86vh),18px);letter-spacing:.018em
+ }
+ body:not(.city-edition) #pins .pin .art{bottom:1.45em}
+ body:not(.city-edition) #pins .pin .seal-key{
+  left:calc(50% + var(--w)*.32);bottom:calc(1.42em + var(--w)*.92)
+ }
+ body:not(.city-edition) #pins .pin:has(.vignette) .seal-key{
+  left:calc(50% + var(--w)*.27);bottom:calc(1.47em + var(--w)*.73)
+ }
+ body:not(.city-edition) #pins .pin .plaque{font-size:1em;letter-spacing:.01em;padding-inline:.3em}
+ body:not(.city-edition) #pins .pin.visited .plaque:after{left:calc(100% - .12em)}
+ body:not(.city-edition) #pins .pin .impression{font-size:clamp(10px,min(2.8vw,1.54vh),14px)}
+ body:not(.city-edition) #pins .pin .impression.joined{font-size:clamp(10px,min(2.66vw,1.48vh),14px)}
+}
+@media(max-width:680px){
+ body:not(.city-edition) .stampShelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .library .filters{flex-wrap:wrap}
+ .library .filters button{font-size:clamp(13px,3.7vw,15px);padding-inline:clamp(6px,2.1vw,12px)}
+ .library .head{gap:9px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ body:not(.city-edition) #pins .pin{--w:calc(var(--size)*min(.057vw,.086vh));font-size:clamp(10px,2.55vh,14px)}
+ body:not(.city-edition) #marginalia div{font-size:clamp(12px,2.9vh,16px)}
+ body:not(.city-edition) #pins .pin .plaque{letter-spacing:0}
+ body:not(.city-edition) #pins .pin .seal-key{padding:1px 2px}
+ body:not(.city-edition) #pins .pin .impression{font-size:clamp(9px,2.45vh,13px)}
+ body:not(.city-edition) #pins .pin .art{bottom:1.28em}
+}

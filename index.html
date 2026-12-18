@@ -17,10 +17,12 @@
 <link rel="stylesheet" href="atlas.css">
 <link rel="stylesheet" href="place-reader.css">
 <link rel="icon" type="image/svg+xml" href="brand/icon.svg">
-<meta name="description" content="从香积寺到护国兴教寺，在一幅水墨舆图上寻访西安与终南山的十八座古寺。循钟声读诗，访塔，静坐。">
+<meta name="description" content="从香积寺到护国兴教寺，在一幅水墨舆图上寻访长安城与关中山水间的二十七处古寺与遗址。循钟声读诗，访塔，静坐。">
+<link rel="stylesheet" href="volume.css">
+<link rel="stylesheet" href="sanjie.css">
 </head>
 <body>
-<main id="map" aria-label="长安古寺寻访图，西安及周边十八寺" tabindex="0">
+<main id="map" aria-label="长安古寺寻访图，西安与关中二十七处古寺与遗址" tabindex="0">
  <div id="world">
   <div class="terrain"></div>
   <span class="geo wei">渭 水</span><span class="geo zhong">钟楼</span><span class="geo nan">终 南 山</span>
@@ -83,17 +85,17 @@
   <div class="z-status" role="status"></div>
  </div>
 </dialog>
-<dialog id="celebrate" aria-label="十八寺圆满纪念长卷">
+<dialog id="celebrate" aria-label="二十七寺圆满纪念长卷">
  <div class="keepsake">
   <button class="close" aria-label="收起长卷" data-fold data-icon="x"></button>
-  <figure><canvas id="paper" width="1200" height="1950" aria-label="按到访顺序排列的十八枚寺院印章"></canvas></figure>
+  <figure><canvas id="paper" width="1200" height="1950" aria-label="按到访顺序排列的二十七枚寺院印章"></canvas></figure>
   <section class="inscribe">
    <p class="finishSeal">圆满</p>
-   <h2>十八寺，十八念</h2>
+   <h2>二十七寺，钟声相续</h2>
    <p>从<span id="firstStop"></span>到<span id="lastStop"></span>，<br>来时的路，已在这一卷里。</p>
    <label for="traveler">给长卷落款</label>
    <input id="traveler" placeholder="姓名或别号，可留白" autocomplete="off" maxlength="10">
-   <a class="z-primary" id="keepPaper" download="闻钟·十八寺纪念长卷.png">保存纪念长卷</a>
+   <a class="z-primary" id="keepPaper" download="闻钟·二十七寺纪念长卷.png">保存纪念长卷</a>
    <p id="paperStatus" role="status"></p>
    <div class="paperLinks"><button data-ring data-icon="bell">鸣钟留念</button><button data-original>查看原图</button><button data-fold>收卷</button></div>
   </section>
@@ -101,7 +103,7 @@
 </dialog>
 <dialog id="originalPaper" aria-label="纪念长卷原图">
  <div><span>长按图片或右键另存</span><button data-icon="x" aria-label="关闭原图"></button></div>
- <img alt="我的十八寺纪念长卷">
+ <img alt="我的二十七寺纪念长卷">
 </dialog>
 <div id="toast" role="status"></div>
 <script src="temples.js"></script>
@@ -123,6 +125,13 @@
 <script src="madhyamaka.js"></script>
 <script src="handscroll.js"></script>
 <script src="comparison.js"></script>
+<script src="volume18.js"></script>
+<script src="volume23.js"></script>
+<script src="photos18.js"></script>
+<script src="photos19.js"></script>
+<script src="photos23.js"></script>
+<script src="sanjie.js"></script>
+<script src="volume.js"></script>
 <script src="places.js"></script>
 <script src="app.js"></script>
 <script src="books.js"></script>

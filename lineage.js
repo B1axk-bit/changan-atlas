@@ -13,6 +13,7 @@ function doctrine(i){
   <div class="lin-kicker">${subject.slug?`<button class="read-line" data-read="${subject.slug}" style="--hue:${subject.hue}">读懂${subject.name}${icon('go')}</button>`:`<button class="read-line" data-themes>寺史专题 · ${subject.name}${icon('go')}</button>`}</div><h3>${l.status}</h3><p>${l.line}</p>
   <div class="other"><h3>读懂「${l.concept}」</h3><p>${l.meaning}</p></div>
   <div class="tip"><b>在寺里看</b>${l.tie}</div>
+  ${i===19?sanjieLink():''}
   ${[0,6].includes(i)?middleThread():''}
   ${[0,4,6,8].includes(i)?comparisonLink(i===4?'rope':i===8?'message':i===0?'tea':'bell','in-temple'):''}
   ${closeReading(i)}
@@ -97,5 +98,5 @@ function readingLink(){
   if(schoolBySlug(page[1]))return schoolPage(page[1])
  }
  const route=location.hash.match(/^#temple\/(\d+)(?:\/(school|history))?$/);
- if(route&&temples[+route[1]])detail(+route[1],route[2]==='school'?5:0)
+ if(route&&order.includes(+route[1]))detail(+route[1],route[2]==='school'?5:0)
 }

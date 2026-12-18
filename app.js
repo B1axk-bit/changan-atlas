@@ -28,6 +28,16 @@ const guestBook=document.documentElement.dataset.book==='visitor'||new URLSearch
 const stKey=guestBook?'changan:visitor1':'changan:atlas1';
 let state={seen:guestBook?[]:[7,8],notes:{}};
 try{const s=JSON.parse(localStorage.getItem(stKey));if(Array.isArray(s?.seen)&&s.notes&&typeof s.notes==="object")state=s}catch{}
+// Before the new volume, IDs 18–20 belonged to the three city chapters.
+// Move visits, notes and dates together, exactly once, on the first save.
+if(state.archiveVersion!==3){
+ const moved=i=>i>=18&&i<=20?i+9:i;
+ state.seen=state.seen.map(moved);
+ for(const key of ['notes','days']){
+  state[key]=Object.fromEntries(Object.entries(state[key]||{}).map(([i,v])=>[moved(Number(i)),v]))
+ }
+ state.archiveVersion=3
+}
 state.seen=Array.from(new Set(state.seen.filter(i=>Number.isInteger(i)&&atlas[i])));
 state.days??={};
 let messageTimeout;
@@ -40,8 +50,12 @@ const seen=i=>state.seen.includes(i);
 // Label anchors (x%, y%), drawing size, then portrait anchors. The old
 // city, southern suburbs and mountains are drawn at different scales.
 // The register always retains every historic entry, even with only temples on the map.
-const entries=cityEdition?atlas:temples;
-const visibleVisits=()=>state.seen.filter(i=>entries[i]).length;
+const firstVolume=[7,8,12,13,14,15,0,9,1,10,2,3,4,5,6,11,16,17];
+const newVolume=[18,19,20,21,22,23,24,25,26];
+const order=cityEdition?firstVolume:[7,8,...newVolume,...firstVolume.slice(2)];
+const atlasOrder=[...firstVolume,...newVolume,27,28,29];
+const visibleOrder=cityEdition?[7,8,27,28,29,...firstVolume.slice(2)]:order;
+const visibleVisits=()=>state.seen.filter(i=>visibleOrder.includes(i)).length;
 if(cityEdition){
  document.body.classList.add('city-edition');
  map.setAttribute('aria-label','西安人文舆图，古寺、水岸、碑石、宫阙共二十一处');
@@ -58,17 +72,22 @@ const coords=cityEdition?[
  [56.7,68,106,48,65.8],[82.3,58.7,118,89,60.8],[87,74,116,84,76.4],
  [62.4,53,132,81,48],[51.1,34.3,111,39.5,33.6],[22.4,17.1,118,12,20.7]
 ]:[
- [33,24,106,16,22],[59,32,97,62,24],[28.5,43,118,20,36],
- [42,48,110,44,38],[53,51,122,68,39],[70,44.5,121,89,37],
- [18,57,110,13,51],[39,67,127,35,54],[71.5,67,133,70,65],
- [44.5,26,100,39,23],[71,25,98,84,23],[10.5,71,113,12,65],
- [25.7,73,121,25,77],[35,81,100,45,80],[52,79.5,110,65,79],
- [59,66.5,108,58,53],[82,60.5,120,86,52],[87.8,74,116,85,78]
+ [34,25.4,94,35,31],   [59,34,89,62,41],   [31,47,107,37,51],
+ [44,48,102,61,51],    [56.8,50,106,86,51], [70,45,107,86,41],
+ [20,59,101,12,51],    [35,63.5,114,36,61], [69,63,118,62,71],
+ [45,25,92,62,31],     [71,25,94,86,31],    [9,70,106,12,61],
+ [21.5,76,109,13,71],  [41,82,94,12,81],    [51,76.3,101,37,81],
+ [54,63,102,61,61],    [81.5,56,108,86,61], [88,72,109,86,71],
+ [31,78.4,116,36,71],  [61,80,113,60,81],   [72.2,78.2,119,85,81],
+ [43,37.2,103,36,41],  [81,33.4,118,84,21], [16,44,121,12,41],
+ [10,30,127,11.8,31],  [57,15.8,125,51,20], [27,13.5,128,16,21]
 ];
-const art=i=>'<span aria-hidden="true" class="art '+(i>=9?'ridge':'')+'" style="--col:'+([0,50,100][i%3])+'%;--row:'+([0,50,100][Math.floor(i%9/3)])+'%"></span>';
+const art=i=>i>=18?`<img class="art vignette" aria-hidden="true" alt="" draggable="false" src="${newDrawings[i-18]}">`:'<span aria-hidden="true" class="art '+(i>=9?'ridge':'')+'" style="--col:'+([0,50,100][i%3])+'%;--row:'+([0,50,100][Math.floor(i%9/3)])+'%"></span>';
 function pins(){
- $('#pins').innerHTML=entries.map(({name},i)=>{
-  const [x,y,d,mx,my]=coords[i], historic=!temples[i];
+ $('#pins').innerHTML=atlas.map(({name},i)=>{
+  if(!visibleOrder.includes(i))return '';
+  const historic=!temples[i];
+  const [x,y,d,mx,my]=coords[historic?i-9:i];
   const subject=historic?atlas[i].kind:subjectFor(i).name;
   const image=historic?sceneArt(i):art(i);
   const tag=historic?`<span class="place-label" aria-hidden="true">${impression(atlas[i])}</span>`:'';
@@ -79,7 +98,7 @@ function pins(){
  }).join('');
  const n=visibleVisits();
  $('#count').textContent=n;
- $('#left').textContent=entries.length-n;
+ $('#left').textContent=visibleOrder.length-n;
  paintSignature()
 }
 pins();
@@ -134,10 +153,9 @@ map.onclick=e=>{const pin=e.target.closest('.pin');if(!pin||(drag&&e.detail))ret
  if(!temples[i])return placeDetail(i);
  if(e.target.closest('.seal-key')){const t=i===6?middleWay:subjectFor(i);if(t.slug)schoolPage(t.slug);else detail(i,5)}
  else detail(i)};
-const aliases=['广仁寺 绿度母','卧龙寺','小雁塔','大兴善寺','大雁塔','青龙寺 樱花','草堂寺','善导塔 王维','兴教寺塔 玄奘塔','云居寺 西五台','罔极寺 太平公主','法王塔 仙游寺','观音寺 银杏','律宗 道宣','至相寺 智俨','华严寺 杜顺','悟真寺 善导','水陆庵 蓝田'];
-const order=[7,8,12,13,14,15,0,9,1,10,2,3,4,5,6,11,16,17];
-const atlasOrder=[7,8,18,19,20,...order.slice(2)];
-const visibleOrder=cityEdition?atlasOrder:order;
+const aliases=['广仁寺 绿度母','卧龙寺','小雁塔','大兴善寺','大雁塔','青龙寺 樱花','草堂寺','善导塔 王维','兴教寺塔 玄奘塔','云居寺 西五台','罔极寺 太平公主','法王塔 仙游寺','观音寺 银杏','律宗 道宣','至相寺 智俨','华严寺 杜顺','悟真寺 善导','水陆庵 蓝田',
+ '沣峪 丰德寺 道宣 圆测','百塔寺 三阶教 三階教 信行 信行禅师 无尽藏','圣寿寺塔 南五台山 观音','宝庆寺塔 花塔 书院门 冯从吾','石瓮谷 石瓮寺 骊山 福岩寺',
+ '胜光寺 户县 鄠邑区 铁钟','法门寺 法门寺博物馆 扶风 韩愈 秘色瓷','玉华宫 玉华寺 玉华宫遗址 铜川 玄奘','大佛寺 彬县 彬州 大佛寺石窟 阿弥陀佛'];
 function openEntry(i,write=false){
  if(!temples[i])return placeDetail(i,write);
  detail(i,write?4:0)
@@ -176,6 +194,7 @@ let origin='',current=7,section=0,filter='全部';
 const tabs=['历史','人物','故事','看点','手记','宗派'];
 const closeBtn='<button aria-label="关闭" class="close" data-close>'+icon('x')+'</button>';
 function openBook(content,cls){
+ reader.onscroll=null;
  document.body.appendChild($('#toast'));reader.className=cls;reader.innerHTML=content;
  if(!reader.open)reader.showModal();
  reader.scrollTop=0
@@ -185,20 +204,20 @@ function listing(type,tab='全部'){
  if(type==='schools')return lineageIndex();
  origin=type;filter=tab;
  const notes=type==='notes',title=notes?'同行手记':cityEdition?'舆图名录':'古寺名录';
- const choices=notes?['全部','已写手记']:['全部','已到访','待探访'];
- let list=visibleOrder.filter(i=>notes?(state.notes[i]||tab==='全部'&&seen(i)):tab==='全部'||seen(i)===(tab==='已到访'));
+ const choices=notes?['全部','已写手记']:['全部',...cityEdition?[]:['新收九寺'],'已到访','待探访'];
+ let list=visibleOrder.filter(i=>notes?(state.notes[i]||tab==='全部'&&seen(i)):tab==='新收九寺'?newVolume.includes(i):tab==='全部'||seen(i)===(tab==='已到访'));
  openBook(`${closeBtn}
  <div class="head"><h2 id="heading">${title}</h2>
  <div class="filters">${choices.map(t=>`<button data-filter="${t}" class="${t===tab?'active':''}">${t}</button>`).join('')}</div></div>
  <div class="scroll">
- ${notes?stampBook():'<button class="school-guide" data-schools>宗派与寺史 <span>按传承读十八寺</span>'+icon('go')+'</button>'}
+ ${notes?stampBook():'<button class="school-guide" data-schools>宗派与寺史 <span>按传承寻寺</span>'+icon('go')+'</button>'}
  <div class="items">${list.map(i=>{
  const t=atlas[i], temple=!!temples[i];
  const thumbnail=temple?art(i):sceneArt(i);
  const description=temple?lineages[i].school:t.kind;
  return `<button class="entry" data-open="${i}">${notes?thumbnail:`<span class="entry-ink">${thumbnail}${impression(temple?subjectFor(i):t)}</span>`}<span><strong>${t.name}</strong>${seen(i)?'<em>已到访</em>':''}<small>${notes?(state.notes[i]?'':'写下这次同行的故事…'):t.district+' · '+description+' · '+t.person}</small></span>${icon(notes?'write':'go')}</button>`
  }).join('')||'<div class="empty">这一页还是空的，去寺院里看看吧。</div>'}</div>
- ${notes?'<button class="link" data-more>从名录添加手记 '+icon('go')+'</button>':cityEdition?'<small class="caption">图中二十一处景物与方位为手绘示意，未央宫绘景为历史想象</small>':'<small class="caption">十八寺方位与建筑为手绘示意</small>'}
+ ${notes?'<button class="link" data-more>从名录添加手记 '+icon('go')+'</button>':cityEdition?'<small class="caption">图中二十一处景物与方位为手绘示意，未央宫绘景为历史想象</small>':'<small class="caption">二十七处古寺与遗址 · 楼阁及方位为水墨示意，出行请查看实地地图</small>'}
  </div>`, 'library');
  if(notes)$$('.entry').forEach(b=>{const value=state.notes[b.dataset.open];if(value)b.querySelector('small').textContent=value})
 }
@@ -219,7 +238,7 @@ function detail(i,tab=0){
  <div class="tabs">${[0,5,1,2,3,4].map(k=>`<button data-tab="${k}">${tabs[k]}</button>`).join('')}</div>
  <article></article>
  ${origin==='routes'?nextStation(i):''}
- <footer><span>${icon('loc')}${t.district} · ${t.address}</span><a target="_blank" rel="noopener noreferrer" href="https://uri.amap.com/search?keyword=${encodeURIComponent('西安市'+t.district+(i===8?'兴教寺':t.name))}&city=西安&callnative=0" title="在高德地图搜索">${icon('route')}高德地图</a></footer>
+ <footer><span>${icon('loc')}${t.district} · ${t.address}</span><a target="_blank" rel="noopener noreferrer" href="https://uri.amap.com/search?keyword=${encodeURIComponent(destination(i))}&city=${encodeURIComponent(cityFor(i))}&callnative=0" title="在高德地图搜索">${icon('route')}高德地图</a></footer>
  </div>`, 'reading');showFrame(byTemple(i).length);readTab(tab)
 }
 function readTab(k){
@@ -233,12 +252,13 @@ function readTab(k){
  const extra=more[current];
  const extraHeading=extra&&[extra.timeTitle,extra.person,extra.storyTitle][k];
  const second=extraHeading?`<div class="other"><h3>${extraHeading}</h3><p>${[extra.timeText,extra.bio,extra.story][k]}</p></div>`:'';
- const linked=[9,10,4,5,8,3,11,16,4,0,4,16,13,12,15,14,17,16][current];
+ const linked=[9,10,4,5,8,3,11,16,4,0,4,16,13,12,15,14,17,16,13,14,9,1,11,2,11,8,7][current];
  article.innerHTML=k===4?`<label for="note">这一站，咱们聊了些什么？</label><textarea id="note" placeholder="那天看到的、听到的，想留住的一句话……"></textarea><small id="status">手记自动保存在当前浏览器里</small>`:
  `<h3>${[t.time,t.person,t.storyTitle][k]}</h3><p>${[t.history,t.bio,t.story][k]}</p>${second}${k===0?'<div class="tip"><b>游览提示</b>'+t.tip+'</div>':''}
  ${k!==0&&origin!=='routes'?'<button class="link" data-linked="'+linked+'">接着读 · '+temples[linked].name+icon('go')+'</button>':''}
  <details><summary>资料线索</summary>${t.source}${extra?'、'+extra.source:''}</details>`;
  if(k===3)article.innerHTML=guide[current].map((v,n)=>`<div class="point"><h3><i>0${n+1}</i>${v.title}</h3><p>${v.text}</p></div>`).join('')+'<small>古迹陈列与开放范围以现场为准。</small>';
+ if(current===19&&k===0)article.insertAdjacentHTML('afterbegin',sanjieLink());
  if(k===2&&verses[current])article.querySelector('p').insertAdjacentHTML('afterend',poem(current));
  if(k===0&&current===11)article.querySelector('p').insertAdjacentHTML('afterend','<div class="other"><h3>在旧图上找寺</h3><p>翻到影集中的乾隆《盩厔县志》。这张图上南下北，右页左上方，“黑水谷”旁画着一座小塔，旁注“仙遊寺”。再看今天的黑河水库，试着把两岸的山势对起来。</p></div>');
  if(k===0){
@@ -278,7 +298,7 @@ reader.onclick=e=>{
  if('cancelVisit' in a)reader.querySelector('.arrival').hidden=true;
 };
 reader.onclose=()=>{
- if(reader.matches('.bell-reading,.twin-book'))zenChime.stop();
+ if(reader.matches('.bell-reading,.twin-book,.sj-reading'))zenChime.stop();
  origin='';document.body.appendChild($('#toast'));
  if(/^#(temple|schools|place|qujiang|beilin|weiyang|wenzhong$|si$)/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
 };

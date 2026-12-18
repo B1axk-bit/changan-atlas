@@ -18,6 +18,15 @@ const albumLines=[
  ['双塔之间','借一笔终南'],
  ['蓝溪入竹','秋蝶引山行'],
  ['一壁人间','侧耳听经'],
+ ['两山隔一水','戒本共一灯'],
+ ['一塔旁','渐有百塔'],
+ ['一层一转身','山色入空门'],
+ ['塔边过客','书声出小巷'],
+ ['绳垂二百尺','汲得半瓮天'],
+ ['众手熔铁','一声满村'],
+ ['塔下一扇门','千年才开'],
+ ['经卷合时','松风未歇'],
+ ['崖开一面','俯见泾河'],
  ['曲江一片花','随水到谁家'],
  ['碑前读一字','墨外有千年'],
  ['台上春风起','犹闻殿上声']
@@ -37,9 +46,9 @@ function paintSignature(i){
   el.dataset.seal=seal;
   el.innerHTML=`<div><span>${text[0]}</span><span>${text[1]}</span><b>${[...seal].map(c=>`<i>${c}</i>`).join('')}</b></div>`
  }
- const count=['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一'];
- const label=cityEdition?'二十一处':'十八寺';
- const progress=n===0?'尚未落印':n===entries.length?'圆满':'已访'+count[n]+(cityEdition?'处':'座');
+ const count=['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六','二十七'];
+ const label=cityEdition?'二十一处':'二十七寺';
+ const progress=n===0?'尚未落印':n===visibleOrder.length?'圆满':'已访'+count[n]+(cityEdition?'处':'座');
  $('#poetic-count').textContent=label+' · '+progress;
 }
 function bindPainting(){

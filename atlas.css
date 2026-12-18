@@ -1,5 +1,5 @@
 @font-face{font-family:Qingyou;src:url(jingchu.woff) format("woff");font-display:swap}
-@font-face{font-family:Youbu;src:url(you-bu.woff) format("woff");font-display:swap;unicode-range:U+9129,U+76E9,U+5394}
+@font-face{font-family:Youbu;src:url(you-bu.woff) format("woff");font-display:swap;unicode-range:U+5394,U+57E2,U+7147,U+757A,U+76E9,U+9129,U+9835}
 /* The vermilion sun above the eaves is also the sound control. */
 .atlas-heading{
  display:grid;grid-template-columns:36% 57%;gap:7%;
