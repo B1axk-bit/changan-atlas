@@ -17,7 +17,10 @@ const albumLines=[
  ['从一根椽','读得一座殿'],
  ['双塔之间','借一笔终南'],
  ['蓝溪入竹','秋蝶引山行'],
- ['一壁人间','侧耳听经']
+ ['一壁人间','侧耳听经'],
+ ['曲江一片花','随水到谁家'],
+ ['碑前读一字','墨外有千年'],
+ ['台上春风起','犹闻殿上声']
 ];
 function inkCaption(i){
  const line=albumLines[i];
@@ -26,15 +29,16 @@ function inkCaption(i){
 function paintSignature(i){
  const n=state.seen.length;
  const haveStart=seen(7)&&seen(8)&&!guestBook;
- const first=haveStart?['香积寺听钟','兴教寺看塔']:['循一声钟','入终南山'];
+ const first=haveStart?['香积寺听钟','兴教寺看塔']:['一片花飞','一城旧事'];
  const text=albumLines[i]||first;
- const seal=typeof i==='number'?seals[i]:haveStart?'樊川初记':'长安寻寺';
+ const seal=typeof i==='number'?seals[i]:haveStart?'樊川初记':'长安清游';
  const el=$('#marginalia');
  if(el.dataset.seal!==seal){
   el.dataset.seal=seal;
-  el.innerHTML=`<div><span>${text[0]}</span><span>${text[1]}</span><b>${seal}</b></div>`
+  el.innerHTML=`<div><span>${text[0]}</span><span>${text[1]}</span><b>${[...seal].map(c=>`<i>${c}</i>`).join('')}</b></div>`
  }
- $('#poetic-count').textContent=n===0?'十八寺 · 尚未落印':n===18?'十八寺 · 圆满':'十八寺 · 已访'+(n===2?'两':'一二三四五六七八九'.split('').concat(['十','十一','十二','十三','十四','十五','十六','十七'])[n-1])+'座';
+ const count=['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一'];
+ $('#poetic-count').textContent=n===0?'二十一处 · 尚未落印':n===atlas.length?'二十一处 · 圆满':'二十一处 · 已访'+count[n]+'处';
 }
 function bindPainting(){
  const ink=$('#pins');

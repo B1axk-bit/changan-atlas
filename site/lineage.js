@@ -75,6 +75,9 @@ const meditationOrigin=[
  '水陆庵壁塑里有许多张脸。独看一人的眉梢，试一试先看到它的形状，稍后再猜他的心情。'
 ];
 function readingLink(){
+ const place=places.findIndex(p=>location.hash==='#'+p.slug||location.hash==='#place/'+p.slug);
+ if(place!==-1)return placeDetail(temples.length+place);
+ if(location.hash==='#si'){origin='routes';return openTrail(0)}
  if(location.hash==='#schools')return lineageIndex();
  const page=location.hash.match(/^#schools\/([a-z]+)(?:\/([a-z]+))?$/);
  if(page){

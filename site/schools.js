@@ -19,7 +19,7 @@ function applySchoolFilter(t){
  $('[data-goto="map"]').classList.toggle('chosen',!t);
  if(t){
   bar.innerHTML=`<button data-reopen title="重读${t.name}" aria-label="重读${t.name}，${t.members.length}座">${impression(t)}<span class="filter-title">${t.name} ·</span>${t.members.length}座${icon('go')}</button>
-  <button data-clear aria-label="清除筛选，显示全部寺院" title="显示全部寺院">${icon('x')}</button>`;
+  <button data-clear aria-label="清除筛选，显示全部地点" title="显示全部地点">${icon('x')}</button>`;
   bar.querySelector('[data-reopen]').focus({preventScroll:true})
  }else {bar.innerHTML='';map.focus({preventScroll:true})}
 }
@@ -36,7 +36,7 @@ function lineageIndex(part=''){
    <span><b>${t.name}${icon('go')}</b><span>${t.question}</span></span></button>
   <div class="catalog-links">${t.members.map(i=>`<button data-line="${i}">${temples[i].name}</button>`).join('')}</div>
   ${mapLink(t,true)}</section>`;
- openBook(`${schoolTop('data-more','古寺名录')}
+ openBook(`${schoolTop('data-more','舆图名录')}
   <div class="atlas-title"><h2 id="heading">宗派<span class="joiner">与</span>寺史</h2><button class="hear-story" data-hear="">${icon('bell')}同听一声钟 ${icon('go')}</button></div>
  <p class="map-key">八条传承，五处寺史。循印寻寺，也可以从一部论书读起。</p>
  ${comparisonLink('message','in-index')}

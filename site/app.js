@@ -27,8 +27,8 @@ const map=$('#map'), world=$('#world'),reader=$('#reader'),query=$('#query'),res
 const guestBook=document.documentElement.dataset.book==='visitor'||new URLSearchParams(location.search).get('book')==='visitor';
 const stKey=guestBook?'changan:visitor1':'changan:atlas1';
 let state={seen:guestBook?[]:[7,8],notes:{}};
-try{const s=JSON.parse(localStorage.getItem(stKey));if(s?.seen&&s.notes)state=s}catch{}
-state.seen=Array.from(new Set(state.seen.filter(i=>Number.isInteger(i)&&temples[i])));
+try{const s=JSON.parse(localStorage.getItem(stKey));if(Array.isArray(s?.seen)&&s.notes&&typeof s.notes==="object")state=s}catch{}
+state.seen=Array.from(new Set(state.seen.filter(i=>Number.isInteger(i)&&atlas[i])));
 state.days??={};
 let messageTimeout;
 function toast(message){
@@ -37,24 +37,32 @@ function toast(message){
 }
 function save(){try{localStorage.setItem(stKey,JSON.stringify(state));return true}catch{toast('浏览器未能保存，请复制手记留存');return false}}
 const seen=i=>state.seen.includes(i);
+// Label anchors (x%, y%), drawing size, then portrait anchors. The old
+// city, southern suburbs and mountains are drawn at different scales.
 const coords=[
- [33,24,106,16,22],[59,32,97,62,24],[28.5,43,118,20,36],
- [42,48,110,44,38],[53,51,122,68,39],[70,44.5,121,89,37],
- [18,57,110,13,51],[39,67,127,35,54],[71.5,67,133,70,65],
- [44.5,26,100,39,23],[71,25,98,84,23],[10.5,71,113,12,65],
- [25.7,73,121,25,77],[35,81,100,45,80],[52,79.5,110,65,79],
- [59,66.5,108,58,53],[82,60.5,120,86,52],[87.8,74,116,85,78]
+ [32.2,24,104,35,21.7],[61,31.4,99,63,36],[28,43,117,15,35],
+ [40.7,47,110,34.5,47.7],[51,51.9,113,57,49.6],[72,43,116,86,34.5],
+ [17.7,56.5,110,11,49.5],[38,65.9,123,28.2,61.6],[71.5,68.4,130,68,63],
+ [41.8,25.2,100,60,20.4],[72,24,98,84,22],[10.4,71.5,110,9.5,63.5],
+ [24.8,72.5,121,18,76.6],[35,81,100,41,79.2],[49,81.7,105,62,77.4],
+ [56.7,68,106,48,65.8],[82.3,58.7,118,89,60.8],[87,74,116,84,76.4],
+ [62.4,53,132,81,48],[51.1,34.3,111,39.5,33.6],[22.4,17.1,118,12,20.7]
 ];
 const art=i=>'<span aria-hidden="true" class="art '+(i>=9?'ridge':'')+'" style="--col:'+([0,50,100][i%3])+'%;--row:'+([0,50,100][Math.floor(i%9/3)])+'%"></span>';
 function pins(){
- $('#pins').innerHTML=temples.map(({name},i)=>{
- const [x,y,d,mx,my]=coords[i], subject=subjectFor(i);
- return `<div class="pin ${seen(i)?'visited':''}" style="--x:${x}%;--y:${y}%;--size:${d};--mx:${mx}%;--my:${my}%" data-i="${i}"${activeSubject&&!activeSubject.members.includes(i)?' inert':''}>
-  <button class="temple-target" aria-label="${name}，${subject.name}，${seen(i)?'已到访':'待探访'}">${art(i)}<span class="plaque"><i></i>${name}</span></button>
-  ${sealButton(i)}
- </div>`
+ $('#pins').innerHTML=atlas.map(({name},i)=>{
+  const [x,y,d,mx,my]=coords[i], historic=!temples[i];
+  const subject=historic?atlas[i].kind:subjectFor(i).name;
+  const image=historic?sceneArt(i):art(i);
+  const tag=historic?`<span class="place-label" aria-hidden="true">${impression(atlas[i])}</span>`:'';
+  return `<div class="pin ${historic?'historic':''} ${seen(i)?'visited':''}" style="--x:${x}%;--y:${y}%;--size:${d};--mx:${mx}%;--my:${my}%" data-i="${i}"${activeSubject&&!activeSubject.members.includes(i)?' inert':''}>
+   <button class="${historic?'place-target':'temple-target'}" aria-label="${name}，${subject}，${seen(i)?'已到访':'待探访'}" aria-haspopup="dialog">${image}${tag}<span class="plaque"><i></i>${name}</span></button>
+   ${historic?'':sealButton(i)}
+  </div>`
  }).join('');
- $('#count').textContent=state.seen.length;$('#left').textContent=temples.length-state.seen.length;paintSignature()
+ $('#count').textContent=state.seen.length;
+ $('#left').textContent=atlas.length-state.seen.length;
+ paintSignature()
 }
 pins();
 let scale=1,x=0,y=0,drag=false;
@@ -105,17 +113,29 @@ map.onpointermove=e=>{
 map.onpointerup=map.onpointercancel=e=>{pointers.delete(e.pointerId);draw()};
 map.onclick=e=>{const pin=e.target.closest('.pin');if(!pin||(drag&&e.detail))return;
  const i=+pin.dataset.i;
+ if(!temples[i])return placeDetail(i);
  if(e.target.closest('.seal-key')){const t=i===6?middleWay:subjectFor(i);if(t.slug)schoolPage(t.slug);else detail(i,5)}
  else detail(i)};
 const aliases=['广仁寺 绿度母','卧龙寺','小雁塔','大兴善寺','大雁塔','青龙寺 樱花','草堂寺','善导塔 王维','兴教寺塔 玄奘塔','云居寺 西五台','罔极寺 太平公主','法王塔 仙游寺','观音寺 银杏','律宗 道宣','至相寺 智俨','华严寺 杜顺','悟真寺 善导','水陆庵 蓝田'];
 const order=[7,8,12,13,14,15,0,9,1,10,2,3,4,5,6,11,16,17];
+const atlasOrder=[7,8,18,19,20,...order.slice(2)];
+function openEntry(i,write=false){
+ if(!temples[i])return placeDetail(i,write);
+ detail(i,write?4:0)
+}
 function search(){
  let q=query.value.trim();
  const selected=middleWay.aliases.includes(q.toLowerCase())?middleWay:traditions.find(t=>t.aliases.includes(q)||t.seal===q);
  const match=q&&compareSearch(q,selected);
- const ids=selected?selected.members:q?order.filter(i=>([subjectFor(i).name,subjectFor(i).seal].join(' ')+Object.values(temples[i]).join(' ')+[lineages[i].school,lineages[i].status,lineages[i].line,lineages[i].concept,lineages[i].meaning,...lineages[i].dates.flat()].join(' ')+aliases[i]+(more[i]?Object.values(more[i]).join(' '):'')+JSON.stringify(guide[i])+ (verses[i]||[]).join(' ')+photos.filter(p=>p.i===i).map(p=>p.caption).join(' ')).includes(q)):order;
+ const templeMatches=selected?selected.members:q?order.filter(i=>([subjectFor(i).name,subjectFor(i).seal].join(' ')+Object.values(temples[i]).join(' ')+[lineages[i].school,lineages[i].status,lineages[i].line,lineages[i].concept,lineages[i].meaning,...lineages[i].dates.flat()].join(' ')+aliases[i]+(more[i]?Object.values(more[i]).join(' '):'')+JSON.stringify(guide[i])+ (verses[i]||[]).join(' ')+photos.filter(p=>p.i===i).map(p=>p.caption).join(' ')).includes(q)):order;
+ const extras=selected?[]:places.flatMap((place,n)=>{
+  const story=placeStories[n];
+  const words=[place.name,place.kind,place.district,place.aliases,story.title,story.body.replace(/<[^>]*>/g,' '),story.cue].join(' ');
+  return words.includes(q)?[temples.length+n]:[]
+ });
+ const ids=q?[...templeMatches,...extras].sort((a,b)=>Number(atlas[b].name.includes(q))-Number(atlas[a].name.includes(q))):atlasOrder;
  results.hidden=false;
- results.innerHTML=(selected?`<button class="find-school" data-read="${selected.slug}">${impression(selected)}<span>读懂${selected.name}<small>${selected.question}</small></span>${icon('go')}</button>`:'')+(match?comparisonLink(match,'from-search'):'')+ids.map(i=>`<button data-item="${i}">${art(i)}<span>${temples[i].name}<small>${temples[i].district} · ${lineages[i].school}</small></span></button>`).join('')||'<div class="empty">未找到相关内容。试试「玄奘」或「雁塔」。</div>';
+ results.innerHTML=(selected?`<button class="find-school" data-read="${selected.slug}">${impression(selected)}<span>读懂${selected.name}<small>${selected.question}</small></span>${icon('go')}</button>`:'')+(match?comparisonLink(match,'from-search'):'')+ids.map(i=>`<button data-item="${i}">${temples[i]?art(i):sceneArt(i)}<span>${atlas[i].name}<small>${atlas[i].district} · ${temples[i]?lineages[i].school:atlas[i].kind}</small></span></button>`).join('')||'<div class="empty">未找到相关内容。试试「玄奘」或「雁塔」。</div>';
  results.scrollTop=0
 }
 function hideSearch(){results.hidden=true;query.blur()}
@@ -129,7 +149,7 @@ $('.search').onkeydown=e=>{
 results.onclick=e=>{
  const el=e.target.closest('button');if(!el)return;
  hideSearch();query.value='';
- if(el.dataset.compare)comparePage(el.dataset.compare);else if(el.dataset.read)schoolPage(el.dataset.read);else detail(+el.dataset.item)
+ if(el.dataset.compare)comparePage(el.dataset.compare);else if(el.dataset.read)schoolPage(el.dataset.read);else openEntry(+el.dataset.item)
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search')&&!results.hidden)hideSearch()});
 document.addEventListener('focusin',e=>{if(!e.target.closest('.search')&&!results.hidden)results.hidden=true});
@@ -145,18 +165,21 @@ function listing(type,tab='全部'){
  if(type==='routes')return trailIndex();
  if(type==='schools')return lineageIndex();
  origin=type;filter=tab;
- const notes=type==='notes',title=notes?'同行手记':'古寺名录';
+ const notes=type==='notes',title=notes?'同行手记':'舆图名录';
  const choices=notes?['全部','已写手记']:['全部','已到访','待探访'];
- let list=order.filter(i=>notes?(state.notes[i]||tab==='全部'&&seen(i)):tab==='全部'||seen(i)===(tab==='已到访'));
+ let list=atlasOrder.filter(i=>notes?(state.notes[i]||tab==='全部'&&seen(i)):tab==='全部'||seen(i)===(tab==='已到访'));
  openBook(`${closeBtn}
  <div class="head"><h2 id="heading">${title}</h2>
  <div class="filters">${choices.map(t=>`<button data-filter="${t}" class="${t===tab?'active':''}">${t}</button>`).join('')}</div></div>
  <div class="scroll">
  ${notes?stampBook():'<button class="school-guide" data-schools>宗派与寺史 <span>按传承读十八寺</span>'+icon('go')+'</button>'}
  <div class="items">${list.map(i=>{
- const t=temples[i];return `<button class="entry" data-open="${i}">${notes?art(i):`<span class="entry-ink">${art(i)}${impression(subjectFor(i))}</span>`}<span><strong>${t.name}</strong>${seen(i)?'<em>已到访</em>':''}<small>${notes?(state.notes[i]?'':'写下这次同行的故事…'):t.district+' · '+lineages[i].school+' · '+t.person}</small></span>${icon(notes?'write':'go')}</button>`
+ const t=atlas[i], temple=!!temples[i];
+ const thumbnail=temple?art(i):sceneArt(i);
+ const description=temple?lineages[i].school:t.kind;
+ return `<button class="entry" data-open="${i}">${notes?thumbnail:`<span class="entry-ink">${thumbnail}${impression(temple?subjectFor(i):t)}</span>`}<span><strong>${t.name}</strong>${seen(i)?'<em>已到访</em>':''}<small>${notes?(state.notes[i]?'':'写下这次同行的故事…'):t.district+' · '+description+' · '+t.person}</small></span>${icon(notes?'write':'go')}</button>`
  }).join('')||'<div class="empty">这一页还是空的，去寺院里看看吧。</div>'}</div>
- ${notes?'<button class="link" data-more>从名录添加手记 '+icon('go')+'</button>':'<small class="caption">手绘示意图 · 十八处寺院的方位与建筑仅作示意</small>'}
+ ${notes?'<button class="link" data-more>从名录添加手记 '+icon('go')+'</button>':'<small class="caption">图中二十一处景物与方位为手绘示意，未央宫绘景为历史想象</small>'}
  </div>`, 'library');
  if(notes)$$('.entry').forEach(b=>{const value=state.notes[b.dataset.open];if(value)b.querySelector('small').textContent=value})
 }
@@ -227,23 +250,22 @@ reader.onclick=e=>{
  }
  if('more' in a)listing('list');
  if('filter' in a)listing(origin,a.filter);
- if('open' in a)detail(+a.open,origin==='notes'?4:0);
+ if('open' in a)openEntry(+a.open,origin==='notes');
  if('tab' in a)readTab(+a.tab);
  if('return' in a){if(origin==='tradition')schoolPage(openSchool.slug);else if(origin==='routes')openTrail(trail);else if(origin==='album')gallery(Number(reader.dataset.group));else listing(origin,filter)}
  if('linked' in a)detail(+a.linked,section);
  if('seen' in a)checkIn(current,b);
  if('remove' in a)undoVisit(current);
  if('cancelVisit' in a)reader.querySelector('.arrival').hidden=true;
- if('scrollBook' in a)showScroll();
 };
 reader.onclose=()=>{
  if(reader.matches('.bell-reading,.twin-book'))zenChime.stop();
  origin='';document.body.appendChild($('#toast'));
- if(/^#(temple|schools)/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(/^#(temple|schools|place|qujiang|beilin|weiyang|si$)/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
 };
 $('nav').onclick=e=>{
  const b=e.target.closest('button');if(!b?.dataset.goto)return;
- if(b.dataset.goto==='map'){if(activeSubject){applySchoolFilter(null);return}reset();toast('点选寺庙读故事，放大后可拖动地图')}else listing(b.dataset.goto)
+ if(b.dataset.goto==='map'){if(activeSubject){applySchoolFilter(null);return}reset();toast('点一处读故事，放大后可拖动舆图')}else listing(b.dataset.goto)
 };
 let ctx,soundTimer,volume,musicRequest=0;
 const music=$('#music');

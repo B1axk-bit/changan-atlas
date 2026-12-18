@@ -5,7 +5,7 @@ const album=$('#folio');
 const stamp=(i)=>`<span class="stamp art${i}">${[...seals[i]].map(c=>"<span>"+c+"</span>").join("")}</span>`;
 const external=(url,text)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const thumb=(p,lazy=false)=>`<img ${lazy?'loading="lazy"':''} src="${p.file}" alt="${p.caption}">`;
-const trailImage=art;
+const trailImage=i=>temples[i]?art(i):sceneArt(i);
 const endButtons='<button class="stepPic prev" data-move="-1" aria-label="上一张">'+icon('back')+'</button><button class="stepPic next" data-move="1" aria-label="下一张">'+icon('go')+'</button>';
 album.onclick=()=>gallery();
 let frame=0,track=[],at=0,trail=0;
@@ -100,10 +100,14 @@ document.addEventListener('keydown',e=>{
  else if(reader.open&&reader.classList.contains('reading'))showFrame(frame+n)
 });
 function stampBook(){
- return `<div class="book-progress"><div><span>到访印记</span>　${state.seen.length} / ${temples.length}</div>
-  ${state.seen.length===temples.length?'<button class="open-roll" data-scroll-book>打开纪念长卷 '+icon('go')+'</button>':'<small>再访 '+(temples.length-state.seen.length)+' 座，展开纪念长卷</small>'}</div>
-  <div class="stampShelf">${order.map(i=>`<button data-open="${i}" class="${seen(i)?'inked':''}" aria-label="${temples[i].name}${seen(i)?' · 已集印':' · 待到访'}">${stamp(i)}<small>${temples[i].name}</small>${state.days[i]?`<time>${state.days[i]}</time>`:''}</button>`).join('')}</div>
- <p class="intro">点一枚印记，到寺院页打卡。印记和手记只保存在当前浏览器里。</p>${portableNotes()}`
+ const n=templeVisits().length;
+ const roll=(scope,label)=>`<button class="open-roll" data-scroll-book="${scope}">${label}${icon('go')}</button>`;
+ return `<div class="book-progress"><div><span>到访印记</span>　${state.seen.length} / ${atlas.length}</div>
+  ${state.seen.length===atlas.length?roll('atlas','二十一处纪念长卷'):'<small>再访 '+(atlas.length-state.seen.length)+' 处，展开全图长卷</small>'}</div>
+  <div class="book-progress"><small>其中，古寺已访 ${n} / ${temples.length} 座</small>
+  ${n===temples.length?roll('temples','十八寺纪念长卷'):'<small>集齐十八寺可另存一卷</small>'}</div>
+  <div class="stampShelf">${atlasOrder.map(i=>`<button data-open="${i}" class="${seen(i)?'inked':''}" aria-label="${atlas[i].name}${seen(i)?' · 已集印':' · 待到访'}">${stamp(i)}<small>${atlas[i].name}</small>${state.days[i]?`<time>${state.days[i]}</time>`:''}</button>`).join('')}</div>
+ <p class="intro">点一枚印记，去这一处打卡。印记和手记只保存在当前浏览器里。</p>${portableNotes()}`
 }
 function poem(i){
  const [title,by,verse,note]=verses[i];
@@ -116,7 +120,7 @@ function trailIndex(){
  <span class="cover">${trailImage(r.cover)}</span>
  <span><small>卷${'一二三四五六七八九十'[n]} · ${r.theme}</small><strong>${r.title}</strong>
  <span class="descr">${r.subtitle}</span>
- <span class="stops">${r.stops.map(([i])=>temples[i].name).join(' → ')}</span></span>${icon('go')}</button>`).join('')}</div>`,'trailBook')
+ <span class="stops">${r.stops.map(([i])=>atlas[i].name).join(' → ')}</span></span>${icon('go')}</button>`).join('')}</div>`,'trailBook')
 }
 function openTrail(n){
  trail=n;
@@ -126,12 +130,14 @@ function openTrail(n){
  <p>${r.intro}</p></div>
  <div class="stations">${r.stops.map(([i,title,desc,label],j)=>`<button data-stop="${j}">
  <span class="stationPic">${trailImage(i)}<b>0${j+1}</b></span><span>
- <strong>${temples[i].name} · ${title}</strong><p>${desc}</p>
+ <strong>${atlas[i].name} · ${title}</strong><p>${desc}</p>
  <span class="goLabel">读${label} ${icon('go')}</span></span>
- </button>`).join('')}</div><small>按主题编排的阅读顺序，出行请在各寺详情中打开高德地图。</small>`,'trailBook routeBook')
+ </button>`).join('')}</div><small>按主题编排的阅读顺序，出行请在各处详情中打开高德地图。</small>`,'trailBook routeBook')
 }
 function goStation(n){
- const [i,,,label]=routes[trail].stops[n];detail(i,tabs.indexOf(label))
+ const [i,,,label]=routes[trail].stops[n];
+ if(!temples[i])return placeDetail(i);
+ detail(i,tabs.indexOf(label))
 }
 function trailStep(i){
  const r=routes[trail],n=r.stops.findIndex(s=>s[0]===i);
@@ -139,9 +145,10 @@ function trailStep(i){
 }
 function nextStation(i){
  const stops=routes[trail].stops,n=stops.findIndex(s=>s[0]===i)+1;
- return n<stops.length?`<button class="continue" data-stop="${n}">下一站 · ${temples[stops[n][0]].name}${icon('go')}</button>`:'<button class="continue" data-trails>读完这一卷 · 回到主题寻访'+icon('go')+'</button>'
+ return n<stops.length?`<button class="continue" data-stop="${n}">下一站 · ${atlas[stops[n][0]].name}${icon('go')}</button>`:'<button class="continue" data-trails>读完这一卷 · 回到主题寻访'+icon('go')+'</button>'
 }
 function handleBookAction(a){
+ if('scrollBook' in a)showScroll(a.scrollBook);
  if('ref' in a){
  const p=references[+a.ref],items=references.filter(x=>x.i===p.i);
  openPhoto(items,items.indexOf(p));
