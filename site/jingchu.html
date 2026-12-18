@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>长安静处 · 西安人文清游图鉴</title>
+<meta name="description" content="从一片落花、一个石刻的字、一座宫殿里的笑声，走进西安的古寺、池岸、碑林与汉家旧址。">
+<meta name="theme-color" content="#f9efde">
+<link rel="icon" href="brand/yin.svg" type="image/svg+xml">
+<link rel="preload" href="jingchu.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="jingchu.css">
+</head>
+<body>
+<svg class="bank" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+   <feTurbulence type="fractalNoise" baseFrequency=".26" numOctaves="3" seed="11" result="noise"/>
+   <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.45" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <symbol id="tower" viewBox="0 0 100 64">
+   <path opacity=".19" d="M0 56Q9 53 17 47L24 50 35 46 40 53 48 54 71 48 75 48 81 44 86 49 100 54 53 58Z"/>
+   <path d="M31 55L34 51 35 46 65 46 66 51 70 54 76 56 49 55 28 57ZM36 44L36 38 64 38 64 44ZM38 36L38 30 62 30 62 36ZM39 28L40 22 60 22 61 28ZM42 20L42 15 58 15 58 20Z" opacity=".58"/>
+   <path d="M45 56V48Q50 40 55 48V55M48 42V39Q50 35 52 39V42M48 34V31Q50 28 52 31V34M49 26V23Q50 20 51 23V26" fill="var(--page)"/>
+   <path d="M49 1L51 1 51 8Q59 14 65 13L60 16 40 16 35 13 39 13 49 8ZM40 18L60 18Q63 21 68 19L64 23 36 23 32 19Q37 20 40 18ZM38 26L62 26Q65 29 70 27L65 31 35 31 30 27Q35 29 38 26ZM36 34L64 34Q68 37 72 35L67 39 33 39 28 35Q33 37 36 34ZM34 42L66 42Q69 45 74 43L70 47 30 47 26 43Q30 45 34 42ZM7 56Q45 53 92 56L42 58ZM22 61L49 59 71 60Z"/>
+   <path opacity=".72" d="M21 55L20 46Q7 46 12 41L16 39 14 36 22 35 25 32 27 39 31 42 23 45 24 55ZM77 55L78 45 73 40 78 39 76 35 83 32Q88 34 86 38L93 41 90 45 81 44 79 55Z"/>
+  </symbol>
+  <symbol id="boat" viewBox="0 0 100 64">
+   <path d="M2 46Q43 42 97 46L22 47ZM10 51L59 49 80 51ZM79 54L99 52 93 54ZM29 56L46 54 67 56 50 57Z" opacity=".43"/>
+   <path d="M7 34Q32 40 52 38Q80 37 91 32Q84 40 76 41L20 42Q11 39 7 34ZM18 35L22 26Q31 22 48 25L51 27 54 36H49Q45 19 42 36ZM56 37Q59 26 62 26C66 26 64 31 69 35L66 37 63 33 61 38Z"/>
+   <path opacity=".6" d="M44 36Q46 24 49 36ZM25 26L22 35 23 35 27 26ZM32 26L29 35 31 35 34 26Z" fill="var(--page)"/>
+   <path d="M61 26L56 25 62 21 68 25 64 25 64 27ZM52 42Q69 31 92 20L81 27 67 34ZM24 15Q36 7 41 13Q44 7 54 8Q48 8 41 16Q36 11 24 15Z"/>
+   <path opacity=".47" d="M31 44L70 42 76 46 59 45 34 47ZM11 22Q18 18 23 21Q26 17 30 18L23 23Q19 20 11 22Z"/>
+  </symbol>
+  <symbol id="stone" viewBox="0 0 100 64">
+   <path opacity=".23" d="M5 52L11 51 13 34Q19 29 26 34L27 53 34 54 65 52 70 31Q76 26 81 29L81 52 92 54Z"/>
+   <path opacity=".5" d="M20 55L21 52 23 50V24Q31 16 38 24L37 54ZM59 54L63 24Q71 17 78 23L77 51 80 54Z"/>
+   <path d="M34 52Q36 37 35 19L33 17 35 13Q31 10 38 10Q39 4 46 7Q50 0 55 7Q62 6 63 10Q71 10 66 15L67 19 64 20 65 53ZM29 56L31 51 68 51 72 56 60 57ZM8 57Q44 54 91 57L55 58ZM18 60L47 60 72 61 33 62Z"/>
+   <g fill="var(--page)" opacity=".82"><path d="M44 11L50 7 56 11 55 17 45 17Z M40 19L61 18 60 20ZM40 23H42L41 47ZM45 23H47L46 48ZM50 23L52 24 51 44 50 45ZM55 23H57L56 48ZM60 23H61L60 46ZM26 27H28L27 49ZM31 27H32V47ZM68 27H70L69 46ZM73 26H74L73 45Z"/></g>
+  </symbol>
+  <symbol id="palace" viewBox="0 0 100 64">
+   <circle cx="64" cy="16" r="10" opacity=".34"/>
+   <path opacity=".25" d="M0 47L17 42 23 43 33 39 53 40 77 35 95 44 100 47Z"/>
+   <path d="M25 18L29 21 66 21 71 18 69 24 29 24ZM28 24L68 24Q78 32 91 28L86 33 72 36 25 36 13 34 6 29Q18 31 28 24ZM12 45L83 45 88 50 93 51 97 53 6 53 15 49Z"/>
+   <path d="M22 35H25V47H22ZM31 35H34V47H31ZM41 35H44V47H41ZM53 35H56V47H53ZM63 35H66V47H63ZM72 35H75V47H72ZM1 55L31 53 96 56 66 57ZM33 61L43 59 76 60Z"/>
+   <path d="M26 37H72V45H26ZM17 49H86V54H17Z" opacity=".45"/>
+   <path d="M39 47H57L60 53H37ZM18 33Q50 31 78 33Z" fill="var(--page)" opacity=".86"/>
+  </symbol>
+ </defs>
+</svg>
+<div class="landscape" aria-hidden="true"></div>
+<button id="pause" class="pause"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M29 9C24 3 17 2 11 6C1 12 4 26 12 30C25 36 37 23 30 11C39 22 28 37 14 33C2 30-2 13 9 5C15 0 26 2 29 9Z"/><circle cx="24" cy="9" r="2" fill="#ac3927"/></svg>静一会</button>
+<main id="cover">
+ <div class="mast">
+  <h1><img src="brand/jingchu.svg" width="180" height="928" alt="长安静处"></h1>
+  <div class="colophon">西安人文清游图鉴<img src="brand/yin.svg" alt="" width="28" height="28"></div>
+ </div>
+ <nav aria-label="选一处翻阅">
+  <a href="#si"><svg aria-hidden="true"><use href="#tower"/></svg>十八寺<small>古木无人径</small></a>
+  <a href="#qujiang"><svg aria-hidden="true"><use href="#boat"/></svg>曲江池<small>一片花飞减却春</small></a>
+  <a href="#beilin"><svg aria-hidden="true"><use href="#stone"/></svg>西安碑林<small>六十五万字中读一字</small></a>
+  <a href="#weiyang"><svg aria-hidden="true"><use href="#palace"/></svg>未央宫<small>前殿的笑声</small></a>
+ </nav>
+</main>
+<main id="book" hidden>
+ <a class="back" href="#cover">回到卷首</a>
+ <article id="si" hidden>
+  <header><svg aria-hidden="true"><use href="#tower"/></svg><h2 tabindex="-1">深山何处钟</h2><span>古寺　·　长安十八寺</span></header>
+  <section>
+   <p>我们最先在图上盖下两枚印。一枚在香积寺，一枚在护国兴教寺。回想这两处，先浮上来的，都是一个问句。</p>
+   <p>王维写「古木无人径，深山何处钟」。到了长安区的香积寺，地势开阔，诗里的深山在哪里？这首诗写的究竟是哪一座香积寺，至今有争议。倒是那声看不见来处的钟，隔了一千多年，读的人还是听得见。</p>
+   <p>从<a href="index.html#temple/7/history">香积寺</a>到<a href="index.html#temple/8/history">护国兴教寺</a>，又有一问。玄奘最初葬在白鹿原，为什么五年后，弟子们又送了老师一程？</p>
+   <p>《大唐大慈恩寺三藏法师传》里有八个字，「禁中多见，时伤圣虑」。从宫里常能看见旧墓，高宗看了伤怀。总章二年，玄奘迁葬樊川北原。</p>
+   <p class="turn"><a href="index.html">展开十八寺舆图　→</a></p>
+   <aside><p>留心一声远处的响动。它散去时，近处还有什么声音？</p><button data-pause>听一会</button></aside>
+   <footer><details><summary>翻阅出处</summary><a href="index.html#temple/7/school">香积寺 · 寺史与文献</a><a href="index.html#temple/8/school">护国兴教寺 · 寺史与文献</a></details><a href="#qujiang">下一处　曲江池</a></footer>
+  </section>
+ </article>
+ <article id="qujiang" hidden>
+  <header><svg aria-hidden="true"><use href="#boat"/></svg><h2 tabindex="-1">一片花飞减却春</h2><span>水岸　·　曲江池</span></header>
+  <section>
+   <p>唐人游曲江，一场宴席散了，乐声却还没散。</p>
+   <p>王定保在《唐摭言》里记下进士宴的一个细节。「既彻馔，则移乐泛舟。」菜撤下了，人们把乐声也带上了船。</p>
+   <p>读杜甫的《曲江二首》，同一片水边，开头却很轻。</p>
+   <blockquote>一片花飞减却春，<br>风飘万点正愁人。</blockquote>
+   <p>一树的花还开得好好的，掉一片算什么呢？可杜甫用了一个「减」字。只落这一片，春天就已经少了一点。</p>
+   <p>风一过，「一片」成了「万点」。再往下读，「且看欲尽花经眼」，目光又收回到眼前，恰好够看一朵花经过。</p>
+   <p>今天曲江池遗址公园的水系经过恢复。杜甫当年站在哪一段岸，我们已很难指认。</p>
+   <aside><p>选一片落花，看到它离开视线。没有花，就看一道水纹。</p><button data-pause>看一会水</button></aside>
+   <footer><details><summary>翻阅出处</summary><a href="https://zh.wikisource.org/wiki/曲江二首#其一">杜甫《曲江二首》其一</a><a href="https://zh.wikisource.org/wiki/唐摭言/卷三#慈恩寺題名遊賞賦詠雜紀">王定保《唐摭言》卷三</a><a href="https://en.xa.gov.cn/CultureTravel/Attractions/1691691507830607874.html">西安市政府 · 曲江池遗址公园（英文）</a><a href="index.html#temple/4/history">延伸阅读 · 大慈恩寺</a></details><a href="https://uri.amap.com/search?keyword=西安市曲江池遗址公园&amp;city=西安&amp;callnative=0">高德地图</a><a href="#beilin">下一处　碑林</a></footer>
+  </section>
+ </article>
+ <article id="beilin" hidden>
+  <header><svg aria-hidden="true"><use href="#stone"/></svg><h2 tabindex="-1">一部书的重量</h2><span>碑石　·　西安碑林</span></header>
+  <section>
+   <p>平常翻一页书，两根手指就够了。到了碑林，想读一页的背面，得先绕过一块两米多高的石头。</p>
+   <p>唐开成二年，十二部儒家经典刻成。《诗经》《论语》都在里面。一百一十四块石头，两面刻字，共六十五万多字。后来的人叫它《开成石经》。</p>
+   <p>唐末长安城缩小，这部书落在了城外。后梁开平三年，幕吏尹玉羽想把石经运进城，守将刘鄩正忙着备战，顾不上这些。</p>
+   <p>尹玉羽换了个说法。万一敌兵到了城下，把这些石头敲碎，就有了现成的石块攻城。将军这才答应。</p>
+   <p>又过了一百多年，北宋元祐二年，吕大忠将石经等移到府学北墙一带。今天的碑林，由此渐渐长成。</p>
+   <aside><p>隔着护栏挑一个字。顺着一笔横画，看它从哪里起，在哪里收。</p><button data-pause>读一笔</button></aside>
+   <footer><details><summary>翻阅出处</summary><a href="https://www.beilin-museum.com/index.php?m=home&amp;c=View&amp;a=index&amp;aid=2583">西安碑林博物馆 · 开成石经</a><a href="https://www.beilin-museum.com/index.php?m=home&amp;c=Lists&amp;a=index&amp;tid=82">西安碑林博物馆 · 大事记</a><a href="https://www.beilin-museum.com/index.php?m=home&amp;c=Lists&amp;a=index&amp;tid=68">参观指南 · 请提前查询预约安排</a></details><a href="https://uri.amap.com/search?keyword=西安碑林博物馆&amp;city=西安&amp;callnative=0">高德地图</a><a href="#weiyang">下一处　未央宫</a></footer>
+  </section>
+ </article>
+ <article id="weiyang" hidden>
+  <header><svg aria-hidden="true"><use href="#palace"/></svg><h2 tabindex="-1">前殿的笑声</h2><span>宫阙　·　未央宫前殿遗址</span></header>
+  <section>
+   <p>站在未央宫前殿的夯土台基外，若想不出当年的殿宇有多大，可以先想一想，一殿的人同时笑起来，声音会传多远。</p>
+   <p>《史记》里，刘邦回到长安，见到萧何营建的壮丽宫阙，发了火。天下还在打仗，盖这么大的宫室做什么？萧何答他，「非壮丽无以重威」。</p>
+   <p>等未央宫落成，刘邦在前殿设宴。他捧起玉杯给父亲祝寿，忽然翻出一桩旧事。</p>
+   <p>从前父亲常说他不务正业，置办家业的本事比不上二哥。如今呢？刘邦问父亲，您看我和二哥，谁的家业大些？</p>
+   <blockquote>殿上群臣皆呼万岁，大笑为乐。</blockquote>
+   <p>司马迁记下了满殿的笑声。父亲回了哪一句，书里却没有写。</p>
+   <aside><p>沿开放步道远望，让目光走到台基尽头。听一听此刻的风。</p><button data-pause>听一会风</button></aside>
+   <footer><details><summary>翻阅出处</summary><a href="https://zh.wikisource.org/zh-hans/史記/卷008">司马迁《史记》卷八 · 高祖本纪</a><a href="https://whc.unesco.org/en/list/1442/maps/">联合国教科文组织 · 丝绸之路遗产地图（英文）</a></details><a href="https://uri.amap.com/search?keyword=西安市汉长安城未央宫遗址前殿遗址&amp;city=西安&amp;callnative=0">高德地图</a><a href="#si">下一处　十八寺</a></footer>
+  </section>
+ </article>
+</main>
+<dialog aria-label="静一会" id="still">
+ <form method="dialog">
+  <button aria-label="结束静坐，回到原处">
+   <span id="invitation"></span>
+   <span id="ink" aria-hidden="true">一</span>
+   <svg viewBox="0 0 240 70" id="water" aria-hidden="true">
+    <g fill="none" stroke="#605848">
+     <ellipse cx="120" cy="36" rx="66" ry="7" stroke-width="1"/>
+     <ellipse cx="120" cy="36" rx="66" ry="7" stroke-width="1"/>
+    </g>
+    <path fill="#ab4e38" d="M119 36Q110 28 105 33L108 35 106 36Q110 39 119 36Z"/>
+   </svg>
+   <span class="leave">轻触画面，回到原处</span>
+  </button>
+ </form>
+</dialog>
+<script src="jingchu.js"></script>
+</body>
+</html>

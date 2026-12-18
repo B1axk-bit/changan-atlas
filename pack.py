@@ -26,3 +26,19 @@ Path('长安寺念.html').write_text(s)
 (d/'offline.html').write_text(s)
 
 Path('长安寺念访客版.html').write_text(s.replace('<html lang="zh-CN">','<html lang="zh-CN" data-book="visitor">',1))
+
+# The experimental cover links back into the same offline temple book.
+if (d / 'jingchu.html').exists():
+    cover = (d / 'jingchu.html').read_text()
+    style = (d / 'jingchu.css').read_text()
+    for name in ('lake.webp', 'scroll.webp', 'jingchu.woff', 'you-bu.woff'):
+        style = style.replace('url('+name+')', 'url('+data(d / name)+')')
+    cover = cover.replace('<link rel="stylesheet" href="jingchu.css">', '<style>'+style+'</style>')
+    cover = cover.replace('<link rel="preload" href="jingchu.woff" as="font" type="font/woff" crossorigin>', '')
+    for name in ('brand/jingchu.svg', 'brand/yin.svg'):
+        cover = cover.replace('"'+name+'"', '"'+data(d / name)+'"')
+    cover = cover.replace('<script src="jingchu.js"></script>', '<script>'+(d / 'jingchu.js').read_text()+'</script>')
+    cover = cover.replace('href="index.html', 'href="长安寺念.html')
+    credits = '\n\n'.join((d / n).read_text() for n in ['OFL-zhuque.txt','OFL-wenkai.txt'])
+    cover = cover.replace('</body>', '<template id="licenses">'+credits+'</template></body>')
+    Path('长安静处.html').write_text(cover)
