@@ -1,0 +1,103 @@
+/* One city across the whole sheet. The two characters denote the place. */
+@font-face{font-family:Qingyou;src:url(jingchu.woff) format("woff");font-display:swap}
+@font-face{font-family:Youbu;src:url(you-bu.woff) format("woff");font-display:swap;unicode-range:U+9129,U+76E9,U+5394}
+.atlas-heading{
+ width:min(11vw,19.5vh,258px); display:block; left:4.25%; top:5.6%;
+}
+.atlas-heading h1{width:70%;margin-left:3%}
+.atlas-heading .bell{position:absolute;width:19%;right:2%;top:20%;transform:rotate(-4deg)}
+.atlas-heading .subtitle{
+ font:normal 9.6cqw/1.3 Qingyou,var(--prose);color:#524635;
+ margin-top:7cqw;letter-spacing:.24em;gap:5cqw
+}
+.geo.zhong{top:19.4%;left:50.4%}
+.geo.fan{left:63%;top:75%}
+#pins .pin{left:var(--x);top:var(--y)}
+.pin .plaque,.ledger #poetic-count,.place-label .impression{font-family:Qingyou,var(--prose)}
+.pin .place-target{
+ display:block;width:100%;height:100%;letter-spacing:inherit;outline-offset:3px
+}
+.pin .place-target:focus-visible .plaque{outline:2px solid var(--red);outline-offset:3px}
+.scene-art{object-fit:contain;display:block;height:auto;mix-blend-mode:multiply;user-select:none}
+.pin .scene-art{
+ position:absolute;pointer-events:auto;bottom:1.61em;width:var(--w);left:50%;
+ transform:translateX(-50%);transition:transform .35s,filter .35s;filter:sepia(.09) saturate(.5) contrast(1.05)
+}
+.pin.historic:is(:hover,:focus-within) .scene-art{transform:translate(-50%,-4%) scale(1.08);filter:contrast(1.15)}
+.pin .place-label{
+ position:absolute;bottom:calc(1.64em + var(--w)*.71);
+ left:calc(50% + var(--w)*.4);
+ transform:translate(-5%,88%);color:#5f5846
+}
+.place-label .impression{
+ font-size:clamp(12px,.76em,22px);background:#fbf7edeb;color:var(--hue);box-shadow:none;
+ border:1.25px solid currentColor;transform:rotate(-2deg);text-shadow:none
+}
+.results .scene-art{width:54px;flex-shrink:0}
+.entry .scene-art{width:74px;flex-shrink:0;aspect-ratio:1}
+.entry .entry-ink:has(.scene-art) .impression{color:var(--hue);border:1px solid;background:#fcf7eb;box-shadow:none}
+.stampShelf{grid-template-columns:repeat(7,1fr)}
+.library,.results{--prose:Qingyou,Youbu,Zhuque,var(--script)}
+#map .pin .plaque{font-family:Qingyou,Youbu,Zhuque,var(--script)}
+#map .pin:is(:hover,:focus-within) .plaque{color:#8f3724}
+
+@media(max-aspect-ratio:11/10){
+ .atlas-heading{top:2.5%;left:5.4%;width:min(26vw,13.5vh,182px)}
+ #pins .pin{left:var(--mx);top:var(--my)}
+ .pin .place-label{left:calc(50% + var(--w)*.38)}
+ .pin[data-i="16"] .seal-key{left:calc(50% + var(--w)*.26)}
+ #map .pin:is([data-i="8"],[data-i="12"]) .plaque{letter-spacing:0}
+}
+@media(max-width:680px) and (orientation:portrait){
+ .atlas-heading{top:2.35%;width:min(25.5vw,12vh)}
+ .atlas-heading .subtitle{font-size:11.6cqw;margin-top:5cqw;gap:2cqw;letter-spacing:.15em}
+ .place-label .impression{font-size:clamp(11px,2.92vw,14px)}
+ .pin .place-label{left:calc(50% + var(--w)*.38)}
+ .entry .scene-art{width:56px}
+ .stampShelf{grid-template-columns:repeat(4,1fr)}
+ .pin[data-i="6"] .seal-key{left:calc(50% + var(--w)*.32)}
+ #map .pin[data-i="8"].visited .plaque:after{left:calc(100% - .29em)}
+ .pin[data-i="8"] .seal-key{left:calc(50% + var(--w)*.31)}
+ .pin[data-i="16"] .seal-key{left:calc(50% + var(--w)*.28)}
+ .pin[data-i="11"] .seal-key{left:calc(50% + var(--w)*.28)}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .atlas-heading{top:2%;width:12.55vh}
+ .atlas-heading .subtitle{font-size:11.8cqw}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .atlas-heading{top:4.5%;width:min(13vw,20.8vh)}
+ .place-label .impression{font-size:clamp(10px,.84em,13px)}
+ #pins .pin .plaque{letter-spacing:.01em}
+ .stampShelf{grid-template-columns:repeat(7,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .pin .scene-art{transition:none}
+}
+
+/* Fix the four small seal characters in a square, including at fractional font sizes. */
+#marginalia b{
+ display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+ padding:.1em;place-items:center;line-height:1;letter-spacing:0
+}
+#marginalia b i{font-style:normal}
+@media(max-aspect-ratio:11/10){
+ #pins .pin:is([data-i="7"],[data-i="11"],[data-i="15"],[data-i="8"],[data-i="16"]){
+  --w:calc(var(--size)*min(.116vw,.066vh));font-size:clamp(11px,3.12vw,20px)
+ }
+ #pins .pin[data-i="15"] .seal-key{left:calc(50% + var(--w)*.31)}
+ #pins .pin[data-i="8"] .seal-key{left:calc(50% + var(--w)*.31)}
+ #map .pin.visited .plaque:after{left:calc(100% - .18em)}
+}
+@media(max-aspect-ratio:11/10) and (min-width:681px){
+ .atlas-heading{width:min(21vw,11vh)}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .atlas-heading{width:min(12vw,19vh)}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .geo.zhong{display:none}
+}
+
+:is(.stationPic,.cover) .scene-art{width:100%;height:100%;object-fit:contain}
+#reader.place-book .continue{font-size:1em;background:none;color:var(--red);margin:0;border-top:var(--rule);border-radius:0}

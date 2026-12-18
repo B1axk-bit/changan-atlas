@@ -1,0 +1,35 @@
+/* Align the mark with both the custom lettering and its map subtitle. */
+header{
+ position:fixed;z-index:1;left:3.6%;top:5.8%;
+ width:min(24.4vw,42vh,570px);display:grid;grid-template-columns:26% 70%;
+ column-gap:4%;align-items:center;user-select:none;pointer-events:none;
+ container-type:inline-size;
+}
+header h1{padding:0;margin:0;line-height:0;position:relative}
+header .bell,header .lettering{display:block;width:100%;height:auto}
+header .bell{width:106%;margin-left:-3%;mix-blend-mode:multiply}
+header .subtitle{
+ color:#73634e;font:normal 4.8cqw/1.16 var(--script);letter-spacing:.32em;
+ display:flex;white-space:nowrap;align-items:center;justify-content:center;
+ margin-top:2.7cqw;gap:2.5cqw;
+}
+header .subtitle:before,header .subtitle:after{
+ content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#a58d62);
+}
+header .subtitle:after{transform:rotate(180deg);margin-left:-.32em}
+@media(max-aspect-ratio:11/10){
+ header{width:min(43vw,29vh,402px);top:3.25%;left:4%}
+ .wei{left:61%}
+}
+@media(max-width:680px) and (orientation:portrait){
+ header{width:min(55vw,33.5vh);top:3.1%;left:4.7%}
+ header .subtitle{font-size:5.05cqw;letter-spacing:.22em;margin-top:2.1cqw}
+ header .subtitle:after{margin-left:-.22em}
+ header .lettering{filter:drop-shadow(0 0 .25px #30251d)}
+ body:has(.search:focus-within) header{visibility:hidden}
+}
+@media(max-height:600px) and (orientation:landscape){
+ header{width:25.5vw;left:3.6%;top:4.2%}
+ header .subtitle{font-size:5.7cqw;letter-spacing:.18em;margin-top:2.1cqw}
+ header .subtitle:after{margin-left:-.18em}
+}
