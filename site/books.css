@@ -1,0 +1,210 @@
+/* The print on the map opens the photographic index. */
+#album{position:fixed;right:6.3%;top:57%;width:clamp(116px,min(12vw,20vh),226px);display:grid;gap:.58em;transform:rotate(5deg);padding:.48em .48em .68em;background:#fffbed;border:1px solid #cbba96;box-shadow:0 6px 16px #4e371c40;color:#4d3c2c;font-size:clamp(14px,1.15vw,21px);letter-spacing:.12em}
+#album[hidden]{display:none}
+#album:before{position:absolute;content:"";width:43%;height:1.04em;top:-.54em;left:28%;background:#e3c997ab;transform:rotate(-7deg);z-index:1}
+#album:hover{transform:rotate(0) translateY(-5px)}
+#album span{display:flex;align-items:center;justify-content:center;gap:.44em}
+#album .stack{aspect-ratio:1.52;width:100%;display:block;overflow:hidden}
+#album img{display:block;width:100%;height:100%;object-fit:cover}
+#album .icon{color:var(--red)}
+nav button:nth-child(4):before{content:'';position:absolute;background:#9b7e514f;height:42%;width:1px;left:-2px}
+button img{pointer-events:none}
+.reading{width:min(93vw,1000px)}
+.reading[open]{display:grid;grid-template-columns:43% 57%;overflow:hidden;height:min(86dvh,655px)}
+.reading .body{overflow:auto;scrollbar-width:thin;padding:44px 36px 22px;scrollbar-color:#b6996666 transparent}
+.reading .mark{margin-right:30px}
+.reading .tabs{justify-content:space-between;gap:0;position:sticky;top:-44px;background:#fff9eb;z-index:1}
+.reading .tabs button{padding-top:15px}
+.reading .name h2{letter-spacing:.07em}
+.reading article{padding-top:24px}
+.reading .slogan{margin-top:9px}
+.reading .close{top:12px;right:12px}
+.photoSide{position:relative;min-height:0;background:#eee6d1;border-right:var(--rule)}
+#photoStage{height:100%;display:flex;flex-direction:column}
+.scene{position:relative;flex:1;min-height:0;overflow:hidden;background:#d4c5a8;touch-action:pan-y}
+.enlarge,.scene .illustration,.enlarge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;cursor:zoom-in}
+.scene .illustration{cursor:auto}
+.scene .illustration.normal .art{width:70%;height:auto}
+.scene .illustration.xing,.scene .illustration.xiang{background-size:auto 200%;background-position:65% 0}
+.scene .illustration.xing{background-position:center bottom}
+.scene .illustration.normal{background-size:auto 100%}
+.shotText{display:grid;gap:6px;padding:65px 26px 22px;text-align:left;color:white;position:absolute;inset:auto 0 0;pointer-events:none;background:linear-gradient(transparent,#15180fbb)}
+.shotText strong{letter-spacing:.04em;font-size:21px;font-weight:400}
+.shotText span{font:12px var(--sans);letter-spacing:.08em}
+.full,.stepPic,#viewer .close{color:#fff;background:#18181077;border:1px solid #ffffff4d;position:absolute;border-radius:100%;width:36px;height:36px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.full{right:18px;top:18px}
+.stepPic{top:calc(50% - 18px)}
+.prev{left:14px}.next{right:14px}
+.stepPic:hover,#viewer .close:hover{background:#201b13b8}
+.reel{padding:15px 10px 11px;display:flex;align-items:center;justify-content:center;gap:10px}
+.reel button{width:min(20%,72px);aspect-ratio:1.25;position:relative;overflow:hidden;border-radius:6px;background:#fff8ea}
+.reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel .active{outline:2px solid var(--red);outline-offset:2px}
+.reel .art{width:66%}
+.reel .painted span:last-child{color:white;position:absolute;font-size:12px;inset:auto 0 0;background:#3828169e;padding:2px}
+.credit{font:11px/1.55 var(--sans);color:#706453;text-align:center;padding:0 8px 12px;overflow-wrap:anywhere}
+.credit a{color:inherit;text-underline-offset:3px}
+.credit a:hover{text-decoration:underline}
+.point+ .point{border-top:var(--rule);margin-top:16px;padding-top:16px}
+.point h3{font-size:20px}
+.point i{font:italic 18px Georgia;margin-right:12px;color:#ad603d}
+.poem{position:relative;margin:23px 0 12px;padding:22px 16px;background:linear-gradient(#fffbef9c,#fff8e59c),url(wash.webp) left center/280% auto;text-align:center;border:1px solid #ccbb9157;border-radius:3px}
+.poem div{white-space:pre-wrap;font-size:19px;line-height:2;letter-spacing:.08em;margin-top:10px}
+.poem .stamp{position:absolute;right:12px;bottom:15px;font-size:15px}
+.gloss{font-size:14px;color:#6b5c4a}
+/* Photo collection and full-frame viewer */
+.albumBook,.trailBook{width:min(93vw,920px);padding:28px 32px 24px}
+.albumHead{display:flex;align-items:baseline;gap:15px;margin-bottom:20px}
+.albumHead h2{font:34px/1.35 var(--title);letter-spacing:.09em}
+.galleryTabs{flex-wrap:wrap;padding:0 0 15px;gap:4px}
+.galleryTabs button{font-size:16px;padding:7px 10px}
+.collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.collection button{display:block;border-radius:8px;overflow:hidden;position:relative;aspect-ratio:1.31;background:#ddd2bb}
+.collection img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.collection button:hover img{transform:scale(1.05)}
+.collection span{position:absolute;inset:auto 0 0;padding:45px 16px 14px;color:#fff;text-align:left;font:12px/1.55 var(--sans);background:linear-gradient(transparent,#11170ec9)}
+.collection b{display:block;font:22px var(--script);margin-bottom:4px}
+.albumBook .caption{font:12px/1.67 var(--sans);color:#68583f}
+#viewer{width:100%;height:100%;max-height:none;border:0;border-radius:0;background:#151711fa;color:var(--paper);padding:0}
+#viewer::backdrop{background:#13140f8a}
+#viewer[open]{display:flex;flex-direction:column}
+.fullImage{flex:1;min-height:0;text-align:center;touch-action:pan-y pinch-zoom}
+.fullImage img{width:100%;height:100%;object-fit:contain}
+#viewer .stepPic,#viewer .close{width:44px;height:44px;top:44%}
+#viewer .close{top:20px;right:20px}
+.photoBottom{padding:17px 12px 13px;display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;justify-content:center;text-align:center}
+.photoBottom strong{font-size:21px;font-weight:normal}
+.photoBottom button{font-size:16px;color:#f2ce89;gap:3px}
+.photoBottom button .icon{width:15px}
+.photoBottom>span{font:14px Georgia;color:#ebce91}
+.photoBottom .credit{width:100%;color:#cec5b3}
+/* Travel chapters and the stamp collection */
+.trailBook{width:min(93vw,752px)}
+.trailList button,.stations button{width:100%;text-align:left;display:flex;align-items:center;justify-content:start;gap:22px;padding:16px 0;border-top:var(--rule)}
+.cover,.stationPic{width:27%;position:relative;aspect-ratio:1.6;flex:none}
+.cover img,.stationPic img{width:100%;height:100%;display:block;object-fit:cover;position:absolute;inset:0;border-radius:6px}
+.trailBook .art{width:65%;margin:auto}
+.trailList button>.icon{margin-left:auto;color:#836538}
+.trailBook button:hover strong{color:var(--red)}
+.trailBook small{font-size:12px;color:#9c4426;margin:0 0 6px}
+.trailBook strong{font-size:22px;font-weight:normal;display:block;letter-spacing:.03em}
+.descr,.stations p,.trailHead p{display:block;font:14px/1.75 var(--sans);color:#534a39;margin:6px 0}
+.stops{font-size:15px;color:var(--jade)}
+.routeBook .backText{color:#6f5630;font-size:15px;gap:1px;margin-bottom:16px}
+.trailHead{padding:12px 7px 18px}
+.trailHead h2{font-size:29px;line-height:1.4}
+.trailHead small{letter-spacing:.12em}
+.stationPic{width:31%;aspect-ratio:1.45}
+.stationPic b{position:absolute;top:0;left:0;background:#254e46ed;color:#faeedc;padding:6px 9px;border-radius:5px 0 5px;font:italic 16px Georgia}
+.goLabel,.trailStep{display:inline-flex;align-items:center;gap:4px;font-size:15px;color:var(--red)}
+.goLabel .icon,.trailStep .icon{width:14px}
+.trailStep{margin-bottom:16px}
+.continue{display:flex;width:100%;padding:12px;margin:6px 0 20px;background:var(--jade);color:#fffbef;border-radius:8px}
+.routeBook>small{margin-top:10px;color:#746751}
+.stampShelf{display:grid;grid-template-columns:repeat(9,1fr);padding:20px 0 12px;gap:12px}
+.stampShelf button{flex-direction:column;gap:6px;min-width:0}
+.stamp{width:2.48em;height:2.48em;flex:none;font:21px/1.03 var(--hand);letter-spacing:.07em;display:grid;place-items:center;text-align:center;color:var(--red);padding:.08em .07em .04em .11em;border:2px solid currentColor;transform:rotate(-5deg);border-radius:8% 12% 7% 11%;word-break:break-all}
+.stampShelf small{font-size:12px}
+.stamp.art0,.stamp.art7,.stamp.art2,.stamp.art5{color:#fbebd4;background:var(--red);border-color:#f9eed8;outline:1.5px solid var(--red);transform:rotate(4deg)}
+.stampShelf button:not(.inked) .stamp{filter:grayscale(1);opacity:.34}
+.stampShelf button:hover{transform:translateY(-3px)}
+@media(max-width:1160px){
+ nav button{font-size:16px;padding:0 15px}
+ .legend{flex-direction:column;border-radius:13px;gap:5px}
+ #album{right:5.5%}
+}
+@media(max-width:930px){
+ nav button{font-size:15px;padding:0 11px}
+ .reading .body{padding:46px 22px 20px}
+ .reading .tabs{top:-46px}
+ .reading h2{font-size:29px}
+ .reading .mark{margin-right:0}
+ .galleryTabs button{font-size:15px;padding:7px 10px}
+ .stamp{font-size:18px}
+ .shotText strong{font-size:18px}
+}
+@media(max-width:750px),(max-aspect-ratio:11/10),(max-height:570px){
+ #album{top:var(--foot);left:auto;right:calc(var(--pad) + 242px + 48px);transform:none;padding:0;border-radius:100%;width:46px;height:46px;display:grid;place-items:center;box-shadow:var(--shadow);background:#fffbefef;border:var(--rule);font-size:17px}
+ #album .icon{color:var(--ink);width:21px;height:21px}
+ #album span:last-child{font-size:0}
+ #album .stack,#album:before{display:none}
+ #album:hover{transform:none}
+}
+@media(max-aspect-ratio:11/10){
+ .legend{flex-direction:row;border-radius:25px}
+}
+@media(max-width:750px){
+ .reading[open]{display:block;height:auto;overflow:auto;width:94vw;max-height:92dvh}
+ .reading .body{padding:19px;overflow:visible}
+ .name h2{font-size:27px}
+ .reading .tabs{top:-2px}
+ .reading .close{position:absolute}
+ .full{bottom:14px;top:auto;right:14px}
+ .scene{flex:none;height:min(61vw,36dvh)}
+ .reel{padding:11px 10px 9px}
+ .reel button{max-width:58px;aspect-ratio:1.36}
+ .shotText{padding:50px 60px 14px 15px}
+ .shotText strong{font-size:16px}
+ .shotText span{font-size:11px}
+ .photoSide{border-right:0}
+ .photoSide .credit{padding:0 5px 8px;font-size:10px}
+ .photoBottom strong{font-size:17px}
+ .albumBook,.trailBook{padding:20px 16px}
+ .collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .collection button{aspect-ratio:1}
+ .collection span{font-size:11px;padding:32px 10px 8px}
+ .collection b{font-size:16px}
+ .albumHead{margin-bottom:12px}
+ .albumHead h2{font-size:30px}
+ .galleryTabs button{font-size:14px;padding:6px 8px}
+ .trailList button,.stations button{gap:13px}
+ .trailBook strong{font-size:18px}
+ .cover{width:30%;aspect-ratio:.9}
+ .trailList button>.icon{display:none}
+ .descr,.stations p{font-size:13px;line-height:1.6}
+ .stops{font-size:13px}
+ .stationPic{aspect-ratio:.8}
+ .stations strong{line-height:1.4}
+ .trailHead{padding:8px 0 12px}
+ .trailHead h2{font-size:24px}
+ .stampShelf{grid-template-columns:repeat(5,1fr);gap:16px 6px}
+ .stampShelf small{font-size:10px;letter-spacing:0}
+ .poem div{font-size:17px;letter-spacing:.01em}
+ .poem .stamp{position:static;display:grid;margin:16px auto 0}
+ .mark{font-size:13px}
+ .point h3{font-size:18px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #album{top:3.8%;right:calc(var(--pad) + 98px);height:40px;width:40px}
+ .actions:focus-within:has(.search:focus-within){background:#fff1d6;border-radius:25px}
+ nav{width:93vw}
+ nav button{font-size:clamp(12px,3.5vw,16px);padding:0 3px;gap:.25em}
+ nav button .icon{width:1.02em;height:1.02em}
+ .legend{flex-direction:row;gap:9px}
+}
+@media(max-width:380px){
+ .reading h2{font-size:23px}
+ .reading .body{padding:14px}
+ .mark{padding:6px 8px}
+ .actions{gap:6px}
+ #album{right:calc(var(--pad) + 84px)}
+ .actions #music,.actions .search:not(:focus-within),#album{width:36px;height:36px}
+ .tabs button{font-size:16px}
+ .collection span{font-size:0}
+ .collection b{margin:0}
+ nav button{font-size:12px}
+}
+@media(max-width:740px) and (orientation:landscape){
+ .legend{display:none}
+ nav button{font-size:13px;padding:0 11px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #album{right:calc(var(--pad) + 252px);height:32px;width:32px}
+ nav button{font-size:13px}
+ .legend{flex-direction:row}
+}
+.stamp{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:.05em;line-height:1;letter-spacing:0}
+.stamp>span{display:block}
+.trailBook strong,.stops{text-wrap:balance}
+.stops{line-height:1.55}
+@media(max-width:750px){.reading .close{position:sticky;float:right;margin-right:12px;margin-bottom:-46px}.photoSide .return{z-index:2}.reading .body{clear:both}}
